@@ -124,7 +124,7 @@
       ['Recherche', 'Photon + Nominatim (OpenStreetMap)', true],
       ['Points d\'intérêt', 'Overpass API (OpenStreetMap)', true],
       ['Météo', 'Open-Meteo', true],
-      ['Serveur GPS (signalements partagés, comptes)', b.ok ? 'connecté (' + GPS.config.backendUrl + ')' : 'non lancé — mode local', b.ok],
+      ['Serveur GPS (signalements partagés, comptes)', b.ok ? 'connecté (' + GPS.config.backendUrl + ')' : b.static ? 'aucun sur cet hébergement — mode local' : 'non lancé — mode local', b.ok],
       ['Trafic temps réel', b.ok && b.config && b.config.traffic ? 'TomTom (clé côté serveur)' : 'non connecté — aucune donnée de trafic affichée', !!(b.ok && b.config && b.config.traffic)],
       ['Synthèse vocale', GPS.voice.supported() ? 'disponible' : 'indisponible', GPS.voice.supported()],
       ['Géolocalisation', 'geolocation' in navigator ? (window.isSecureContext ? 'disponible' : 'contexte non sécurisé : utilisez http://localhost') : 'indisponible', 'geolocation' in navigator && window.isSecureContext],

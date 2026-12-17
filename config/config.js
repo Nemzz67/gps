@@ -14,9 +14,11 @@ GPS.config = {
 
   // Backend Node (signalements partagés, comptes, proxy trafic). Si la page est servie par le
   // backend, on l'utilise ; sinon (double-clic, file://) on essaie le port local par défaut.
-  backendUrl: (location.protocol === 'http:' || location.protocol === 'https:')
-    ? location.origin
-    : 'http://localhost:8787',
+  // Sur un hébergement statique (GitHub Pages), il n'y a pas de serveur : mode local, sans requête inutile.
+  backendUrl: /\.github\.io$/.test(location.hostname) ? null
+    : (location.protocol === 'http:' || location.protocol === 'https:')
+      ? location.origin
+      : 'http://localhost:8787',
 
   routing: {
     primary: 'valhalla',               // 'valhalla' | 'osrm'

@@ -112,6 +112,11 @@
   /* ---------- Statut des services ---------- */
   ui.backend = { ok: false, config: null, checked: false };
   ui.checkBackend = async function () {
+    if (!GPS.config.backendUrl) {
+      ui.backend = { ok: false, config: null, checked: true, static: true };
+      document.dispatchEvent(new CustomEvent('gps:backend', { detail: ui.backend }));
+      return ui.backend;
+    }
     try {
       const cfg = await U.fetchJSON(GPS.config.backendUrl + '/api/config', { timeout: 2500 });
       ui.backend = { ok: true, config: cfg, checked: true };

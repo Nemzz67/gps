@@ -22,6 +22,18 @@ Active : signalements partagés, comptes + synchronisation, PWA installable (hor
 Sur smartphone : servez l'application en HTTPS (géolocalisation et installation l'exigent hors `localhost`),
 par exemple derrière un reverse-proxy (Caddy/Nginx) ou un tunnel.
 
+
+## Installer sur un téléphone (QR code)
+
+L'application est publiée sur **https://nemzz67.github.io/gps/** (GitHub Pages, dépôt `Nemzz67/gps`).
+
+1. Scanner le QR code `docs/qr-installation.png` (également affiché dans **Réglages → Installer sur votre téléphone**).
+2. Android / Chrome : menu ⋮ → *Installer l'application*. iPhone / Safari : Partager → *Sur l'écran d'accueil*.
+3. Ouvrir l'icône GPS et autoriser la localisation.
+
+Sur GitHub Pages il n'y a pas de serveur Node : signalements en mode local (sur le téléphone), pas de comptes ni de trafic TomTom.
+Pour mettre à jour la version en ligne : `git add -A && git commit -m "…" && git push` (publication automatique en ~1 min).
+
 ## Pages
 | Page | Rôle |
 |---|---|
