@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Carte — GPS</title>
+  <meta name="description" content="Carte interactive, recherche d'adresses et points d'intérêt.">
+  <meta name="theme-color" content="#f4f6f9">
+  <meta name="color-scheme" content="light dark">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <link rel="icon" href="assets/icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="stylesheet" href="vendor/leaflet.css?v=1.2.0">
+  <link rel="stylesheet" href="vendor/maplibre-gl.css?v=1.2.0">
+  <link rel="stylesheet" href="css/style.css?v=1.2.0">
+  <link rel="stylesheet" href="css/map.css?v=1.2.0">
+  <link rel="stylesheet" href="css/responsive.css?v=1.2.0">
+</head>
+<body data-page="carte">
+  <a class="skip" href="#panel">Aller au contenu</a>
+  <div class="app">
+    <nav class="nav" aria-label="Navigation principale">
+      <a class="brand" href="index.html" aria-label="GPS — accueil">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" class="brand__bg"/><path d="M16 6 8.5 25l7.5-4 7.5 4L16 6z" class="brand__arrow"/></svg>
+      </a>
+      <a href="index.html" data-page="carte" class="nav__item"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg><span>Carte</span></a>
+      <a href="navigation.html" data-page="navigation" class="nav__item"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 21l8-4 8 4-8-19z"/></svg><span>Navigation</span></a>
+      <a href="trajet.html" data-page="trajet" class="nav__item nav__item--strong"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="6" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="12" cy="19" r="2"/><path d="M7 6h10M6 8l5 9M18 8l-5 9"/></svg><span>TRAJET</span></a>
+      <a href="alertes.html" data-page="alertes" class="nav__item"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17v.5"/></svg><span>Alertes</span></a>
+      <a href="favoris.html" data-page="favoris" class="nav__item"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9L12 3z"/></svg><span>Favoris</span></a>
+      <a href="parametres.html" data-page="parametres" class="nav__item"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Réglages</span></a>
+      <span class="nav__spacer"></span>
+      <button class="nav__item nav__install" data-install hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg><span>Installer</span></button>
+    </nav>
+
+    <section class="panel" id="panel" data-sheet="half" aria-label="Carte">
+      <button class="panel__handle" aria-label="Agrandir ou réduire le panneau"><span></span></button>
+      <div class="panel__scroll">
+        <header class="panel__head">
+          <h1 class="panel__title">Où allez-vous ?</h1>
+        </header>
+        <div class="field field--search">
+          <label class="sr-only" for="q">Rechercher</label>
+          <input id="q" class="input input--search" type="search" placeholder="Adresse, ville, code postal, lieu…" enterkeyhint="search">
+        </div>
+        <div class="quick" id="quick">
+          <button class="quick__btn" data-go="home"><span aria-hidden="true">🏠</span> Domicile</button>
+          <button class="quick__btn" data-go="work"><span aria-hidden="true">💼</span> Travail</button>
+          <a class="quick__btn quick__btn--accent" href="trajet.html"><span aria-hidden="true">⇄</span> Tournée</a>
+        </div>
+
+        <div id="place-card"></div>
+
+        <section class="block">
+          <h2 class="block__title">À proximité</h2>
+          <div class="chips" id="nearby-chips" role="group" aria-label="Rechercher à proximité"></div>
+          <div id="nearby-results" class="list"></div>
+        </section>
+
+        <section class="block">
+          <h2 class="block__title">Afficher sur la carte</h2>
+          <div class="chips" id="layer-chips" role="group" aria-label="Calques de la carte"></div>
+          <label class="switch"><input type="checkbox" id="show-reports" checked><span>Signalements de la communauté</span></label>
+          <label class="switch"><input type="checkbox" id="show-traffic"><span>Trafic temps réel</span></label>
+          <p class="note" data-traffic-status>Trafic temps réel : vérification…</p>
+        </section>
+
+        <section class="block block--muted" id="wx-now" hidden></section>
+
+        <section class="block block--muted">
+          <h2 class="block__title">Sources des données</h2>
+          <ul class="sources" id="sources">
+            <li>Carte : © contributeurs OpenStreetMap (ODbL)</li>
+            <li>Itinéraires : Valhalla (FOSSGIS), secours OSRM</li>
+            <li>Recherche : Photon (Komoot) et Nominatim (OSM)</li>
+            <li>Points d'intérêt : OpenStreetMap via Overpass</li>
+            <li>Météo : Open-Meteo</li>
+            <li id="src-backend">Serveur communautaire : vérification…</li>
+          </ul>
+        </section>
+
+      </div>
+    </section>
+
+    <main class="mapwrap">
+      <div id="map" class="map" role="application" aria-label="Carte interactive"></div>
+      <div class="map-tools" id="map-tools"></div>
+      <div class="map-hint" id="poi-hint" hidden></div>
+      <div class="net-status" id="net-status" hidden>Hors connexion</div>
+
+    </main>
+  </div>
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+  <noscript><div class="noscript">GPS nécessite JavaScript.</div></noscript>
+  <script src="vendor/leaflet.js?v=1.2.0"></script>
+  <script src="vendor/maplibre-gl.js?v=1.2.0"></script>
+  <script src="vendor/leaflet-maplibre-gl.js?v=1.2.0"></script>
+  <script src="config/config.js?v=1.2.0"></script>
+  <script src="js/utils.js?v=1.2.0"></script>
+  <script src="js/store.js?v=1.2.0"></script>
+  <script src="js/app.js?v=1.2.0"></script>
+  <script src="js/map.js?v=1.2.0"></script>
+  <script src="js/geolocation.js?v=1.2.0"></script>
+  <script src="js/search.js?v=1.2.0"></script>
+  <script src="js/voice.js?v=1.2.0"></script>
+  <script src="js/favorites.js?v=1.2.0"></script>
+  <script src="js/routing.js?v=1.2.0"></script>
+  <script src="js/poi.js?v=1.2.0"></script>
+  <script src="js/incidents.js?v=1.2.0"></script>
+  <script src="js/weather.js?v=1.2.0"></script>
+  <script src="js/traffic.js?v=1.2.0"></script>
+  <script src="js/alerts.js?v=1.2.0"></script>
+  <script src="js/pages/home.js?v=1.2.0"></script>
+</body>
+</html>

@@ -1,0 +1,42 @@
+        <header class="panel__head">
+          <h1 class="panel__title">Où allez-vous ?</h1>
+        </header>
+        <div class="field field--search">
+          <label class="sr-only" for="q">Rechercher</label>
+          <input id="q" class="input input--search" type="search" placeholder="Adresse, ville, code postal, lieu…" enterkeyhint="search">
+        </div>
+        <div class="quick" id="quick">
+          <button class="quick__btn" data-go="home"><span aria-hidden="true">🏠</span> Domicile</button>
+          <button class="quick__btn" data-go="work"><span aria-hidden="true">💼</span> Travail</button>
+          <a class="quick__btn quick__btn--accent" href="trajet.html"><span aria-hidden="true">⇄</span> Tournée</a>
+        </div>
+
+        <div id="place-card"></div>
+
+        <section class="block">
+          <h2 class="block__title">À proximité</h2>
+          <div class="chips" id="nearby-chips" role="group" aria-label="Rechercher à proximité"></div>
+          <div id="nearby-results" class="list"></div>
+        </section>
+
+        <section class="block">
+          <h2 class="block__title">Afficher sur la carte</h2>
+          <div class="chips" id="layer-chips" role="group" aria-label="Calques de la carte"></div>
+          <label class="switch"><input type="checkbox" id="show-reports" checked><span>Signalements de la communauté</span></label>
+          <label class="switch"><input type="checkbox" id="show-traffic"><span>Trafic temps réel</span></label>
+          <p class="note" data-traffic-status>Trafic temps réel : vérification…</p>
+        </section>
+
+        <section class="block block--muted" id="wx-now" hidden></section>
+
+        <section class="block block--muted">
+          <h2 class="block__title">Sources des données</h2>
+          <ul class="sources" id="sources">
+            <li>Carte : © contributeurs OpenStreetMap (ODbL)</li>
+            <li>Itinéraires : Valhalla (FOSSGIS), secours OSRM</li>
+            <li>Recherche : Photon (Komoot) et Nominatim (OSM)</li>
+            <li>Points d'intérêt : OpenStreetMap via Overpass</li>
+            <li>Météo : Open-Meteo</li>
+            <li id="src-backend">Serveur communautaire : vérification…</li>
+          </ul>
+        </section>

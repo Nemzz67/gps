@@ -1,0 +1,39 @@
+        <header class="panel__head panel__head--trajet">
+          <h1 class="panel__title panel__title--xl">TRAJET</h1>
+          <p class="panel__sub">Saisissez vos adresses dans n'importe quel ordre : GPS calcule l'ordre de passage le plus intéressant à partir des temps et distances de conduite réels.</p>
+        </header>
+
+        <section class="tour">
+          <div class="tour__start" id="tour-start"></div>
+          <ol class="tour__list" id="tour-list" aria-label="Destinations"></ol>
+          <div class="tour__add">
+            <button class="btn btn--ghost" id="btn-add"><span aria-hidden="true">+</span> Ajouter une adresse</button>
+            <button class="btn btn--ghost btn--sm" id="btn-bulk">Coller une liste</button>
+          </div>
+        </section>
+
+        <details class="opts" id="tour-opts" open>
+          <summary>Options d'optimisation</summary>
+          <fieldset class="seg" role="radiogroup" aria-label="Objectif">
+            <label><input type="radio" name="objective" value="time" checked><span>Le plus rapide</span></label>
+            <label><input type="radio" name="objective" value="distance"><span>Le plus court (km)</span></label>
+            <label><input type="radio" name="objective" value="economic"><span>Le plus économique</span></label>
+          </fieldset>
+          <label class="switch"><input type="checkbox" id="o-tolls"><span>Éviter les péages</span></label>
+          <label class="switch"><input type="checkbox" id="o-highways"><span>Éviter les autoroutes</span></label>
+          <label class="switch"><input type="checkbox" id="o-return"><span>Revenir au point de départ</span></label>
+          <label class="field field--inline"><span>Départ</span><input type="time" id="o-depart" class="input input--time"></label>
+          <p class="note">Contraintes par destination (première/dernière position, horaires, durée de visite, priorité) : bouton ⋯ de chaque adresse.</p>
+        </details>
+
+        <div class="tour__actions">
+          <button class="btn btn--primary btn--block btn--lg" id="btn-optimize">Optimiser mon trajet</button>
+          <div class="tour__row">
+            <button class="btn btn--ok" id="btn-nav" disabled>Démarrer la navigation</button>
+            <button class="btn btn--ghost" id="btn-save">Enregistrer</button>
+            <button class="btn btn--ghost btn--danger-text" id="btn-reset">Réinitialiser</button>
+          </div>
+        </div>
+
+        <div id="tour-progress" class="progress" hidden><div class="progress__bar"></div><span class="progress__text"></span></div>
+        <div id="tour-result"></div>

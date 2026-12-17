@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Navigation — GPS</title>
+  <meta name="description" content="Itinéraires, guidage vocal et alertes routières.">
+  <meta name="theme-color" content="#f4f6f9">
+  <meta name="color-scheme" content="light dark">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <link rel="icon" href="assets/icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="stylesheet" href="vendor/leaflet.css?v=1.2.0">
+  <link rel="stylesheet" href="vendor/maplibre-gl.css?v=1.2.0">
+  <link rel="stylesheet" href="css/style.css?v=1.2.0">
+  <link rel="stylesheet" href="css/map.css?v=1.2.0">
+  <link rel="stylesheet" href="css/navigation.css?v=1.2.0">
+  <link rel="stylesheet" href="css/alertes.css?v=1.2.0">
+  <link rel="stylesheet" href="css/responsive.css?v=1.2.0">
+</head>
+<body data-page="navigation">
+  <a class="skip" href="#panel">Aller au contenu</a>
+  <div class="app">
+    <nav class="nav" aria-label="Navigation principale">
+      <a class="brand" href="index.html" aria-label="GPS — accueil">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" class="brand__bg"/><path d="M16 6 8.5 25l7.5-4 7.5 4L16 6z" class="brand__arrow"/></svg>
+      </a>
+      <a href="index.html" data-page="carte" class="nav__item"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg><span>Carte</span></a>
+      <a href="navigation.html" data-page="navigation" class="nav__item"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 21l8-4 8 4-8-19z"/></svg><span>Navigation</span></a>
+      <a href="trajet.html" data-page="trajet" class="nav__item nav__item--strong"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="6" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="12" cy="19" r="2"/><path d="M7 6h10M6 8l5 9M18 8l-5 9"/></svg><span>TRAJET</span></a>
+      <a href="alertes.html" data-page="alertes" class="nav__item"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17v.5"/></svg><span>Alertes</span></a>
+      <a href="favoris.html" data-page="favoris" class="nav__item"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9L12 3z"/></svg><span>Favoris</span></a>
+      <a href="parametres.html" data-page="parametres" class="nav__item"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Réglages</span></a>
+      <span class="nav__spacer"></span>
+      <button class="nav__item nav__install" data-install hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg><span>Installer</span></button>
+    </nav>
+
+    <section class="panel" id="panel" data-sheet="half" aria-label="Navigation">
+      <button class="panel__handle" aria-label="Agrandir ou réduire le panneau"><span></span></button>
+      <div class="panel__scroll">
+        <header class="panel__head">
+          <h1 class="panel__title">Navigation</h1>
+        </header>
+        <form id="route-form" class="planner" autocomplete="off">
+          <ol class="wps" id="wps"></ol>
+          <div class="planner__row">
+            <button type="button" class="btn btn--ghost btn--sm" id="add-via">+ Étape</button>
+            <button type="button" class="btn btn--ghost btn--sm" id="swap" aria-label="Inverser départ et arrivée">⇅ Inverser</button>
+          </div>
+          <details class="opts" id="route-opts">
+            <summary>Options d'itinéraire <span class="opts__sum" id="opts-sum"></span></summary>
+            <fieldset class="seg" role="radiogroup" aria-label="Type d'itinéraire">
+              <label><input type="radio" name="mode" value="fastest"><span>Le plus rapide</span></label>
+              <label><input type="radio" name="mode" value="shortest"><span>Le plus court</span></label>
+              <label><input type="radio" name="mode" value="economic"><span>Économique</span></label>
+            </fieldset>
+            <label class="switch"><input type="checkbox" name="avoidTolls"><span>Éviter les péages</span></label>
+            <label class="switch"><input type="checkbox" name="avoidHighways"><span>Éviter les autoroutes</span></label>
+            <label class="switch"><input type="checkbox" name="preferHighways"><span>Privilégier les autoroutes</span></label>
+            <label class="switch"><input type="checkbox" name="avoidFerries"><span>Éviter les ferries</span></label>
+            <label class="field field--inline"><span>Véhicule</span>
+              <select name="vehicleType" class="input">
+                <option value="car">Voiture</option><option value="van">Utilitaire</option><option value="truck">Poids lourd</option>
+              </select>
+            </label>
+            <p class="note">Gabarit (hauteur, poids…) réglable dans les paramètres : les routes non adaptées au véhicule sont évitées.</p>
+          </details>
+          <button type="submit" class="btn btn--primary btn--block" id="calc">Calculer l'itinéraire</button>
+        </form>
+
+        <div id="route-status" class="status-line" role="status"></div>
+        <div id="route-results"></div>
+        <div id="route-alerts"></div>
+        <details class="steps" id="route-steps-box" hidden>
+          <summary>Instructions détaillées</summary>
+          <ol id="route-steps" class="steps__list"></ol>
+        </details>
+
+      </div>
+    </section>
+
+    <main class="mapwrap">
+      <div id="map" class="map" role="application" aria-label="Carte interactive"></div>
+      <div class="map-tools" id="map-tools"></div>
+      <div class="map-hint" id="poi-hint" hidden></div>
+      <div class="net-status" id="net-status" hidden>Hors connexion</div>
+      <div class="guide" id="guide" hidden>
+        <div class="guide__top">
+          <div class="guide__next" id="g-next">
+            <div class="maneuver" id="g-icon"></div>
+            <div class="guide__main">
+              <div class="guide__dist" id="g-dist">—</div>
+              <div class="guide__road" id="g-road"></div>
+              <div class="guide__instr" id="g-instr">—</div>
+            </div>
+            <div class="guide__bar" aria-hidden="true"><span id="g-bar"></span></div>
+          </div>
+          <div class="guide__sign" id="g-sign" hidden></div>
+          <div class="guide__lanes" id="g-lanes" hidden></div>
+          <div class="guide__then" id="g-then" hidden></div>
+          <div class="guide__alert" id="g-alert" hidden role="alert"></div>
+          <div class="guide__sim" id="g-sim" hidden>SIMULATION — position fictive, ne pas utiliser pour conduire</div>
+        </div>
+        <div class="speed">
+          <div class="speed__limit" id="g-limit" hidden><span id="g-limit-v">—</span></div>
+          <div class="speed__cur" id="g-speed"><span id="g-speed-v">—</span><small id="g-speed-u">km/h</small></div>
+        </div>
+        <div class="guide__bottom">
+          <div class="guide__street" id="g-street"></div>
+          <div class="guide__stats">
+            <div><strong id="g-eta">—</strong><span>arrivée</span></div>
+            <div><strong id="g-left">—</strong><span>restant</span></div>
+            <div><strong id="g-km">—</strong><span>distance</span></div>
+          </div>
+          <div class="guide__actions">
+            <button class="gbtn" id="g-mute" aria-label="Couper la voix">🔊</button>
+            <button class="gbtn" id="g-over" aria-label="Vue d'ensemble">🗺️</button>
+            <button class="gbtn" id="g-report" aria-label="Signaler un événement">⚠️</button>
+            <button class="gbtn gbtn--stop" id="g-stop" aria-label="Arrêter la navigation">✕</button>
+          </div>
+        </div>
+      </div>
+      <div class="report-sheet" id="report-sheet" hidden></div>
+
+    </main>
+  </div>
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+  <noscript><div class="noscript">GPS nécessite JavaScript.</div></noscript>
+  <script src="vendor/leaflet.js?v=1.2.0"></script>
+  <script src="vendor/maplibre-gl.js?v=1.2.0"></script>
+  <script src="vendor/leaflet-maplibre-gl.js?v=1.2.0"></script>
+  <script src="config/config.js?v=1.2.0"></script>
+  <script src="js/utils.js?v=1.2.0"></script>
+  <script src="js/store.js?v=1.2.0"></script>
+  <script src="js/app.js?v=1.2.0"></script>
+  <script src="js/map.js?v=1.2.0"></script>
+  <script src="js/geolocation.js?v=1.2.0"></script>
+  <script src="js/search.js?v=1.2.0"></script>
+  <script src="js/voice.js?v=1.2.0"></script>
+  <script src="js/favorites.js?v=1.2.0"></script>
+  <script src="js/routing.js?v=1.2.0"></script>
+  <script src="js/poi.js?v=1.2.0"></script>
+  <script src="js/incidents.js?v=1.2.0"></script>
+  <script src="js/weather.js?v=1.2.0"></script>
+  <script src="js/traffic.js?v=1.2.0"></script>
+  <script src="js/alerts.js?v=1.2.0"></script>
+  <script src="js/navigation.js?v=1.2.0"></script>
+</body>
+</html>

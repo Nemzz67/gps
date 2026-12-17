@@ -1,0 +1,37 @@
+        <header class="panel__head">
+          <h1 class="panel__title">Navigation</h1>
+        </header>
+        <form id="route-form" class="planner" autocomplete="off">
+          <ol class="wps" id="wps"></ol>
+          <div class="planner__row">
+            <button type="button" class="btn btn--ghost btn--sm" id="add-via">+ Étape</button>
+            <button type="button" class="btn btn--ghost btn--sm" id="swap" aria-label="Inverser départ et arrivée">⇅ Inverser</button>
+          </div>
+          <details class="opts" id="route-opts">
+            <summary>Options d'itinéraire <span class="opts__sum" id="opts-sum"></span></summary>
+            <fieldset class="seg" role="radiogroup" aria-label="Type d'itinéraire">
+              <label><input type="radio" name="mode" value="fastest"><span>Le plus rapide</span></label>
+              <label><input type="radio" name="mode" value="shortest"><span>Le plus court</span></label>
+              <label><input type="radio" name="mode" value="economic"><span>Économique</span></label>
+            </fieldset>
+            <label class="switch"><input type="checkbox" name="avoidTolls"><span>Éviter les péages</span></label>
+            <label class="switch"><input type="checkbox" name="avoidHighways"><span>Éviter les autoroutes</span></label>
+            <label class="switch"><input type="checkbox" name="preferHighways"><span>Privilégier les autoroutes</span></label>
+            <label class="switch"><input type="checkbox" name="avoidFerries"><span>Éviter les ferries</span></label>
+            <label class="field field--inline"><span>Véhicule</span>
+              <select name="vehicleType" class="input">
+                <option value="car">Voiture</option><option value="van">Utilitaire</option><option value="truck">Poids lourd</option>
+              </select>
+            </label>
+            <p class="note">Gabarit (hauteur, poids…) réglable dans les paramètres : les routes non adaptées au véhicule sont évitées.</p>
+          </details>
+          <button type="submit" class="btn btn--primary btn--block" id="calc">Calculer l'itinéraire</button>
+        </form>
+
+        <div id="route-status" class="status-line" role="status"></div>
+        <div id="route-results"></div>
+        <div id="route-alerts"></div>
+        <details class="steps" id="route-steps-box" hidden>
+          <summary>Instructions détaillées</summary>
+          <ol id="route-steps" class="steps__list"></ol>
+        </details>

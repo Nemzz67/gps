@@ -1,0 +1,19 @@
+{
+  "name": "gps",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Application GPS : navigation, alertes, signalements et optimisation de tournées (HTML/CSS/JS natif + Node).",
+  "scripts": {
+    "start": "node server/server.js",
+    "build:pages": "node tools/build-pages.js",
+    "test": "node tests/optimizer.test.js && node tests/server.test.js",
+    "test:live": "node tests/trajet-scenario.test.js",
+    "test:e2e": "node tests/e2e.test.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "devDependencies": {
+    "puppeteer-core": "^23.11.1"
+  }
+}

@@ -1,0 +1,82 @@
+# GPS — navigation, alertes et optimisation de tournées
+
+Application web GPS en **HTML5 / CSS3 / JavaScript natif** (aucun framework), avec un backend **Node.js sans dépendance**.
+Données réelles uniquement : aucune position, aucun radar, aucun accident ni embouteillage inventé.
+
+## Lancer l'application
+
+**Option 1 — double-clic** : ouvrez `index.html`. Tout fonctionne (carte, recherche, itinéraires, TRAJET, alertes),
+avec deux limites : signalements en mode *local* (visibles sur cet appareil uniquement) et pas d'installation PWA.
+Certains navigateurs refusent aussi la géolocalisation en `file://`.
+
+**Option 2 — serveur (recommandé)** :
+```bash
+cd /home/eren/Bureau/AGENCE/GPS
+npm start            # → http://localhost:8787
+```
+Active : signalements partagés, comptes + synchronisation, PWA installable (hors ligne partiel), géolocalisation fiable.
+
+**Trafic temps réel (facultatif)** : copiez `server/.env.example` en `server/.env`, renseignez `TOMTOM_API_KEY`
+(compte gratuit sur developer.tomtom.com), relancez `npm start`. La clé reste sur le serveur.
+
+Sur smartphone : servez l'application en HTTPS (géolocalisation et installation l'exigent hors `localhost`),
+par exemple derrière un reverse-proxy (Caddy/Nginx) ou un tunnel.
+
+## Pages
+| Page | Rôle |
+|---|---|
+| `index.html` | Carte, recherche d'adresses/villes/codes postaux, POI à proximité, calques, météo |
+| `trajet.html` | **TRAJET** : tournée multi-adresses, optimisation automatique de l'ordre de passage |
+| `navigation.html` | Itinéraire A→B (+ étapes), options, alternatives, alertes, guidage vocal pas à pas |
+| `alertes.html` | Événements autour de soi, signalement communautaire, règles radars |
+| `favoris.html` | Domicile, travail, favoris, tournées, trajets enregistrés, fréquents, historique |
+| `parametres.html` | Thème, voix, volume, alertes, unités, itinéraire, véhicule, compte, données |
+
+## Onglet TRAJET — comment l'ordre est calculé
+1. Géocodage de chaque adresse (Photon / Nominatim) ou point choisi sur la carte.
+2. **Matrice des temps et distances de conduite réels** entre toutes les adresses (Valhalla), avec les options choisies (péages, autoroutes).
+3. Optimisation :
+   - **Méthode exacte** (Held-Karp) jusqu'à 12 destinations libres sans créneau horaire → *optimum garanti* pour cette matrice ;
+   - **Énumération complète** jusqu'à 8 destinations avec créneaux/priorités → *optimum garanti* ;
+   - au-delà : **plus proche voisin + insertion + 2-opt + Or-opt + recherche locale itérée** → *meilleure solution trouvée* (l'application l'indique, l'optimum n'est pas garanti).
+4. Affichage : ordre initial / nouvel ordre, distance, temps de conduite, durée totale, carburant estimé, gains et pourcentage, étapes cliquables, marqueurs lettre + numéro de passage, tracé.
+
+Contraintes par adresse (bouton ⋯) : toujours en 1er, toujours en dernier, arrivée après/avant (créneau), durée de visite, priorité. Options : rapide / court / économique, éviter péages / autoroutes, retour au départ, heure de départ.
+
+## Tests
+```bash
+npm test             # optimiseur (7 tests) + backend (12 tests)
+npm run test:live    # scénario TRAJET réel : 6 adresses de Bruxelles (Internet requis)
+npm run test:e2e     # 16 tests dans Chrome : file://, TRAJET via l'interface, navigation, géoloc, erreurs API, mobile, PWA
+```
+Captures produites dans `tests/screenshots/`.
+
+## Architecture
+```
+config/config.js      fournisseurs, lois radars, catégories de signalement
+js/utils.js           géométrie, formatage, réseau, file d'attente 1 req/s
+js/store.js           localStorage + préférences
+js/app.js             coque : notifications, modales, panneau mobile, PWA, statut serveur
+js/map.js             carte Leaflet, marqueurs, tracés, menu contextuel, sélection sur carte
+js/geolocation.js     consentement, suivi, cap, vitesse
+js/search.js          autocomplétion accessible (combobox)
+js/routing.js         abstraction moteurs (Valhalla/OSRM) : route, matrix, speedLimits
+js/route-optimizer.js optimiseur de tournée (utilisable dans Node)
+js/trajet.js          onglet TRAJET
+js/navigation.js      planification + guidage + recalcul + simulation signalée
+js/alerts.js          alertes sur l'itinéraire (signalements, radars légaux, météo, trafic)
+js/incidents.js       signalements communautaires (partagés ou locaux)
+js/poi.js, weather.js, traffic.js, voice.js, favorites.js, settings.js, pages/*.js
+server/server.js      API + fichiers statiques + sécurité
+tools/build-pages.js  génère les 6 pages HTML depuis un gabarit commun (tools/partials)
+```
+
+## Limites connues
+- Services publics gratuits (Valhalla FOSSGIS, OSRM démo, Photon, Nominatim, Overpass, OpenFreeMap) : pas de garantie de disponibilité, à remplacer par des instances auto-hébergées ou payantes pour un usage public intensif. Le 17/12/2026, Overpass (POI, radars fixes) était saturé : l'application affiche alors une erreur.
+- Sans clé TomTom : pas de trafic temps réel ni d'incidents officiels (l'application l'affiche).
+- Les temps de la tournée TRAJET sont sans trafic.
+- Hors ligne : seule l'interface et les tuiles déjà vues (1500 max) sont en cache ; recherche et itinéraires nécessitent Internet.
+- Leaflet ne fait pas pivoter la carte (la flèche de position indique le cap).
+- Guidage en arrière-plan / écran verrouillé : limité par les navigateurs (une application native serait nécessaire).
+- Données de limitation de vitesse et voies de présélection : OSM, couverture inégale (affichées seulement quand elles existent).
+- La carte nécessite WebGL (tous les navigateurs récents). Sans WebGL, une carte raster de secours n'est disponible que via `npm start`.

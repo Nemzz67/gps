@@ -1,0 +1,17 @@
+/* Alertes et signalements */
+.alert-item { border-left: 4px solid var(--line); padding-left: 10px; }
+.sevb--2.alert-item { border-left-color: var(--warn-bg); }
+.sevb--3.alert-item { border-left-color: var(--danger); }
+.report-form { border: 1px solid var(--line); border-radius: 16px; padding: 14px; margin: 12px 0; background: var(--surface-2); }
+.report-form h2 { font-size: 16px; margin-bottom: 10px; }
+.report-form textarea { width: 100%; min-height: 70px; padding: 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); resize: vertical; }
+.report-form .rgrid { grid-template-columns: repeat(3, 1fr); }
+.report-pos { font-size: 13px; color: var(--ink-2); margin: 8px 0; }
+.vote { display: flex; gap: 4px; }
+.vote .btn { min-height: 30px; padding: 0 8px; font-size: 12px; }
+
+/* Grille de catégories (partagée avec la navigation) */
+.rgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+.rgrid__btn { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 6px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface-2); cursor: pointer; font-weight: 650; font-size: 13px; text-align: center; min-height: 86px; justify-content: center; }
+.rgrid__btn span { font-size: 26px; }
+.rgrid__btn[aria-pressed="true"] { border-color: var(--warn-bg); background: var(--warn-soft); }

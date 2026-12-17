@@ -1,0 +1,28 @@
+        <header class="panel__head">
+          <h1 class="panel__title">Alertes &amp; dangers</h1>
+          <p class="panel__sub" id="rep-mode"></p>
+        </header>
+
+        <button class="btn btn--warn btn--block btn--lg" id="btn-report">⚠️ Signaler un événement</button>
+        <div id="report-form" hidden></div>
+
+        <section class="block">
+          <div class="block__row">
+            <h2 class="block__title">Autour de <span id="around-label">la carte</span></h2>
+            <button class="btn btn--ghost btn--sm" id="btn-refresh">Actualiser</button>
+          </div>
+          <div class="chips chips--sm" id="alert-filter" role="group" aria-label="Filtrer"></div>
+          <div id="alert-list" class="list"></div>
+          <p class="note" id="alert-updated"></p>
+        </section>
+
+        <section class="block block--muted">
+          <h2 class="block__title">Contrôles de vitesse</h2>
+          <p class="note" id="cam-legal"></p>
+          <p class="note">GPS n'indique jamais la position de radars mobiles ni de contrôles de police : aucune source officielle fiable ne les publie et leur signalement est interdit dans plusieurs pays.</p>
+        </section>
+
+        <section class="block block--muted">
+          <h2 class="block__title">Trafic et informations officielles</h2>
+          <p class="note" data-traffic-status>Trafic temps réel : vérification…</p>
+        </section>

@@ -1,0 +1,75 @@
+/* Adaptation tablette et smartphone : carte plein écran, panneau en feuille glissante, barre d'onglets. */
+@media (max-width: 1180px) and (min-width: 901px) {
+  :root { --panel-w: 360px; --nav-w: 76px; }
+}
+
+@media (max-width: 900px) {
+  :root { --tab-h: 64px; }
+  body { font-size: 15.5px; }
+  .app { display: block; height: 100dvh; }
+  .mapwrap { position: fixed; inset: 0 0 calc(var(--tab-h) + env(safe-area-inset-bottom)) 0; }
+
+  /* Barre d'onglets en bas */
+  .nav {
+    position: fixed; left: 0; right: 0; bottom: 0; height: calc(var(--tab-h) + env(safe-area-inset-bottom)); padding: 4px 4px env(safe-area-inset-bottom);
+    flex-direction: row; justify-content: space-around; gap: 0; border-right: 0; border-top: 1px solid var(--line);
+  }
+  .brand, .nav__spacer, .nav__install { display: none; }
+  .nav__item { flex: 1; padding: 6px 2px; font-size: 10.5px; border-radius: 10px; min-width: 0; }
+  .nav__item svg { width: 23px; height: 23px; }
+
+  /* Panneau → feuille */
+  .panel {
+    position: fixed; left: 0; right: 0; bottom: calc(var(--tab-h) + env(safe-area-inset-bottom)); z-index: 1000;
+    border-right: 0; border-radius: 20px 20px 0 0; box-shadow: 0 -8px 30px rgba(0,0,0,.18);
+    height: 52dvh; transition: height .25s ease;
+  }
+  .panel[data-sheet="peek"] { height: 120px; }
+  .panel[data-sheet="full"] { height: calc(100dvh - var(--tab-h) - env(safe-area-inset-bottom) - 56px); }
+  .panel__handle { display: grid; place-items: center; height: 26px; width: 100%; border: 0; background: none; cursor: grab; flex: none; }
+  .panel__handle span { width: 44px; height: 5px; border-radius: 3px; background: var(--line); }
+  .panel__scroll { padding: 4px 16px 24px; }
+  .panel__title { font-size: 21px; }
+  .panel__title--xl { font-size: 28px; }
+
+  .map-tools { top: 12px; right: 10px; }
+  .leaflet-control-zoom { display: none; }
+  .leaflet-bottom.leaflet-left { bottom: calc(52dvh - var(--tab-h)); }
+  .toasts { left: 12px; right: 12px; bottom: auto; top: 12px; max-width: none; }
+
+  .input, .btn { min-height: 46px; }
+  .stop { grid-template-columns: 14px 30px 1fr; }
+  .stop__tools { grid-column: 2 / -1; justify-content: flex-end; }
+  .stop--start { grid-template-columns: 30px 1fr auto auto; }
+  .grid3 { grid-template-columns: 1fr 1fr; }
+
+  /* Guidage plein écran */
+  .is-guiding .mapwrap { bottom: 0; }
+  .is-guiding .nav { display: none; }
+  .guide { padding: calc(8px + env(safe-area-inset-top)) 8px calc(8px + env(safe-area-inset-bottom)); }
+  .guide__next { padding: 12px 14px; }
+  .guide__dist { font-size: 26px; }
+  .guide__instr { font-size: 15.5px; }
+  .guide__bottom { flex-direction: column; align-items: stretch; }
+  .guide__stats { justify-content: space-around; }
+  .guide__actions { justify-content: space-around; }
+  .speed { bottom: 190px; left: 8px; }
+  .rgrid { grid-template-columns: repeat(3, 1fr); }
+  .is-guiding .map-tools { bottom: 190px; }
+}
+
+@media (max-width: 380px) {
+  .nav__item span { font-size: 9.5px; }
+  .rgrid { grid-template-columns: repeat(2, 1fr); }
+  .seg span { font-size: 12px; padding: 8px 2px; }
+}
+
+@media (min-width: 901px) {
+  .guide { left: 0; }
+}
+
+/* Paysage sur téléphone pendant le guidage */
+@media (max-height: 500px) and (orientation: landscape) {
+  .guide__top { max-width: 50%; }
+  .guide__bottom { max-width: 50%; align-self: flex-end; }
+}

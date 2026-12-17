@@ -1,0 +1,93 @@
+        <header class="panel__head">
+          <h1 class="panel__title">Paramètres</h1>
+        </header>
+        <form id="settings" class="settings">
+          <section class="block">
+            <h2 class="block__title">Apparence</h2>
+            <fieldset class="seg" role="radiogroup" aria-label="Thème">
+              <label><input type="radio" name="theme" value="auto"><span>Auto</span></label>
+              <label><input type="radio" name="theme" value="light"><span>Clair</span></label>
+              <label><input type="radio" name="theme" value="dark"><span>Sombre</span></label>
+            </fieldset>
+            <fieldset class="seg" role="radiogroup" aria-label="Unités">
+              <label><input type="radio" name="units" value="km"><span>Kilomètres</span></label>
+              <label><input type="radio" name="units" value="mi"><span>Miles</span></label>
+            </fieldset>
+          </section>
+          <section class="block">
+            <h2 class="block__title">Voix et sons</h2>
+            <label class="switch"><input type="checkbox" name="voiceEnabled"><span>Guidage vocal</span></label>
+            <label class="field"><span>Voix de navigation</span><select name="voiceURI" class="input" id="voice-select"><option value="">Voix française par défaut</option></select></label>
+            <label class="field"><span>Débit de la voix <output id="rate-out"></output></span><input type="range" name="voiceRate" min="0.7" max="1.4" step="0.05"></label>
+            <label class="switch"><input type="checkbox" name="alertSound"><span>Signaux sonores d'alerte</span></label>
+            <label class="field"><span>Volume des alertes <output id="vol-out"></output></span><input type="range" name="alertVolume" min="0" max="1" step="0.05"></label>
+            <button type="button" class="btn btn--ghost btn--sm" id="test-voice">Tester la voix et le son</button>
+          </section>
+          <section class="block">
+            <h2 class="block__title">Types d'alertes</h2>
+            <div class="checks" id="alert-cats"></div>
+            <label class="field"><span>Contrôles de vitesse</span>
+              <select name="speedCameraMode" class="input">
+                <option value="off">Désactivés</option>
+                <option value="zone">Zones de danger uniquement</option>
+                <option value="precise">Radars fixes (si la loi du pays l'autorise)</option>
+              </select>
+            </label>
+            <p class="note">Le réglage est automatiquement plafonné selon le pays de l'itinéraire (ex. France : zones de danger ; Suisse, Allemagne : désactivé).</p>
+            <label class="field field--inline"><span>Tolérance avant alerte de vitesse (km/h)</span><input type="number" name="speedTolerance" min="0" max="20" class="input input--num"></label>
+          </section>
+          <section class="block">
+            <h2 class="block__title">Préférences d'itinéraire</h2>
+            <fieldset class="seg" role="radiogroup" aria-label="Type d'itinéraire">
+              <label><input type="radio" name="routeMode" value="fastest"><span>Rapide</span></label>
+              <label><input type="radio" name="routeMode" value="shortest"><span>Court</span></label>
+              <label><input type="radio" name="routeMode" value="economic"><span>Économique</span></label>
+            </fieldset>
+            <label class="switch"><input type="checkbox" name="avoidTolls"><span>Éviter les péages</span></label>
+            <label class="switch"><input type="checkbox" name="avoidHighways"><span>Éviter les autoroutes</span></label>
+            <label class="switch"><input type="checkbox" name="preferHighways"><span>Privilégier les autoroutes</span></label>
+            <label class="switch"><input type="checkbox" name="avoidFerries"><span>Éviter les ferries</span></label>
+            <label class="switch"><input type="checkbox" name="autoReroute"><span>Recalcul automatique en cas de déviation</span></label>
+            <label class="switch"><input type="checkbox" name="keepAwake"><span>Garder l'écran allumé pendant le guidage</span></label>
+          </section>
+          <section class="block">
+            <h2 class="block__title">Véhicule</h2>
+            <label class="field"><span>Type</span><select name="vehicleType" class="input"><option value="car">Voiture</option><option value="van">Utilitaire</option><option value="truck">Poids lourd</option></select></label>
+            <div class="grid2">
+              <label class="field"><span>Hauteur (m)</span><input type="number" name="vehicleHeight" step="0.1" min="1" max="5" class="input"></label>
+              <label class="field"><span>Largeur (m)</span><input type="number" name="vehicleWidth" step="0.1" min="1" max="3" class="input"></label>
+              <label class="field"><span>Poids (t)</span><input type="number" name="vehicleWeight" step="0.1" min="0.5" max="44" class="input"></label>
+              <label class="field"><span>Longueur (m)</span><input type="number" name="vehicleLength" step="0.1" min="2" max="20" class="input"></label>
+              <label class="field"><span>Consommation (L/100 km)</span><input type="number" name="fuelConsumption" step="0.1" min="1" max="40" class="input"></label>
+              <label class="field"><span>Prix du carburant (€/L)</span><input type="number" name="fuelPrice" step="0.01" min="0.5" max="4" class="input"></label>
+            </div>
+            <p class="note">Hauteur, largeur, poids et longueur ne sont appliqués qu'aux profils utilitaire et poids lourd.</p>
+          </section>
+        </form>
+
+        <section class="block" id="install">
+          <h2 class="block__title">Installer sur votre téléphone</h2>
+          <div id="install-box"></div>
+        </section>
+
+        <section class="block">
+          <h2 class="block__title">Compte et synchronisation</h2>
+          <div id="account"></div>
+        </section>
+
+        <section class="block">
+          <h2 class="block__title">Confidentialité et données</h2>
+          <label class="switch"><input type="checkbox" id="geo-consent"><span>Autoriser la localisation</span></label>
+          <div class="tour__row">
+            <button class="btn btn--ghost btn--sm" id="export">Exporter mes données</button>
+            <label class="btn btn--ghost btn--sm">Importer<input type="file" id="import" accept="application/json" hidden></label>
+            <button class="btn btn--ghost btn--sm btn--danger-text" id="wipe">Tout effacer</button>
+          </div>
+          <button class="btn btn--ghost btn--sm" id="reset-settings">Réinitialiser les paramètres</button>
+        </section>
+
+        <section class="block block--muted">
+          <h2 class="block__title">État des services</h2>
+          <ul class="sources" id="svc"></ul>
+          <p class="note">GPS v1.0.0 — données © contributeurs OpenStreetMap.</p>
+        </section>

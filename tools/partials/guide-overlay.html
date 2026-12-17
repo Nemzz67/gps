@@ -1,0 +1,37 @@
+      <div class="guide" id="guide" hidden>
+        <div class="guide__top">
+          <div class="guide__next" id="g-next">
+            <div class="maneuver" id="g-icon"></div>
+            <div class="guide__main">
+              <div class="guide__dist" id="g-dist">—</div>
+              <div class="guide__road" id="g-road"></div>
+              <div class="guide__instr" id="g-instr">—</div>
+            </div>
+            <div class="guide__bar" aria-hidden="true"><span id="g-bar"></span></div>
+          </div>
+          <div class="guide__sign" id="g-sign" hidden></div>
+          <div class="guide__lanes" id="g-lanes" hidden></div>
+          <div class="guide__then" id="g-then" hidden></div>
+          <div class="guide__alert" id="g-alert" hidden role="alert"></div>
+          <div class="guide__sim" id="g-sim" hidden>SIMULATION — position fictive, ne pas utiliser pour conduire</div>
+        </div>
+        <div class="speed">
+          <div class="speed__limit" id="g-limit" hidden><span id="g-limit-v">—</span></div>
+          <div class="speed__cur" id="g-speed"><span id="g-speed-v">—</span><small id="g-speed-u">km/h</small></div>
+        </div>
+        <div class="guide__bottom">
+          <div class="guide__street" id="g-street"></div>
+          <div class="guide__stats">
+            <div><strong id="g-eta">—</strong><span>arrivée</span></div>
+            <div><strong id="g-left">—</strong><span>restant</span></div>
+            <div><strong id="g-km">—</strong><span>distance</span></div>
+          </div>
+          <div class="guide__actions">
+            <button class="gbtn" id="g-mute" aria-label="Couper la voix">🔊</button>
+            <button class="gbtn" id="g-over" aria-label="Vue d'ensemble">🗺️</button>
+            <button class="gbtn" id="g-report" aria-label="Signaler un événement">⚠️</button>
+            <button class="gbtn gbtn--stop" id="g-stop" aria-label="Arrêter la navigation">✕</button>
+          </div>
+        </div>
+      </div>
+      <div class="report-sheet" id="report-sheet" hidden></div>

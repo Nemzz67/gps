@@ -1,0 +1,26 @@
+{
+  "skills": {
+    "pwa-development": {
+      "commit": "8b02956288b185d1979e1e8877a0afe437cffa9a",
+      "computedHash": "dfff1cfb9ced1ba365ac56c65d52eac9aed14783674e76374da3751d6ac8c251",
+      "skillPath": "skills/pwa-development/SKILL.md",
+      "source": "alinaqi/maggy",
+      "sourceType": "github"
+    },
+    "route-optimization": {
+      "commit": "397d95172e374225574f1fb580c1a77376fff836",
+      "computedHash": "7c9285ca9c1f0145595049c452d316608d2eab6b3281037df07fa635a7c84b53",
+      "skillPath": "skills/route-optimization/SKILL.md",
+      "source": "kishorkukreja/awesome-supply-chain",
+      "sourceType": "github"
+    },
+    "web-maps-leaflet": {
+      "commit": "845a1f2833eedc494bb82e3172710c06cab547a1",
+      "computedHash": "79f33f53e8de1f1fac5da9bdbbd5fa5a649297f4ab4aaf0f7bad0602a5cab9f9",
+      "skillPath": "src/skills/web-maps-leaflet/SKILL.md",
+      "source": "agents-inc/skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

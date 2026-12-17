@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>TRAJET — GPS</title>
+  <meta name="description" content="Optimisation automatique de l'ordre de passage d'une tournée.">
+  <meta name="theme-color" content="#f4f6f9">
+  <meta name="color-scheme" content="light dark">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <link rel="icon" href="assets/icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="stylesheet" href="vendor/leaflet.css?v=1.2.0">
+  <link rel="stylesheet" href="vendor/maplibre-gl.css?v=1.2.0">
+  <link rel="stylesheet" href="css/style.css?v=1.2.0">
+  <link rel="stylesheet" href="css/map.css?v=1.2.0">
+  <link rel="stylesheet" href="css/trajet.css?v=1.2.0">
+  <link rel="stylesheet" href="css/responsive.css?v=1.2.0">
+</head>
+<body data-page="trajet">
+  <a class="skip" href="#panel">Aller au contenu</a>
+  <div class="app">
+    <nav class="nav" aria-label="Navigation principale">
+      <a class="brand" href="index.html" aria-label="GPS — accueil">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" class="brand__bg"/><path d="M16 6 8.5 25l7.5-4 7.5 4L16 6z" class="brand__arrow"/></svg>
+      </a>
+      <a href="index.html" data-page="carte" class="nav__item"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg><span>Carte</span></a>
+      <a href="navigation.html" data-page="navigation" class="nav__item"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 21l8-4 8 4-8-19z"/></svg><span>Navigation</span></a>
+      <a href="trajet.html" data-page="trajet" class="nav__item nav__item--strong"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="6" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="12" cy="19" r="2"/><path d="M7 6h10M6 8l5 9M18 8l-5 9"/></svg><span>TRAJET</span></a>
+      <a href="alertes.html" data-page="alertes" class="nav__item"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17v.5"/></svg><span>Alertes</span></a>
+      <a href="favoris.html" data-page="favoris" class="nav__item"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9L12 3z"/></svg><span>Favoris</span></a>
+      <a href="parametres.html" data-page="parametres" class="nav__item"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Réglages</span></a>
+      <span class="nav__spacer"></span>
+      <button class="nav__item nav__install" data-install hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg><span>Installer</span></button>
+    </nav>
+
+    <section class="panel" id="panel" data-sheet="full" aria-label="TRAJET">
+      <button class="panel__handle" aria-label="Agrandir ou réduire le panneau"><span></span></button>
+      <div class="panel__scroll">
+        <header class="panel__head panel__head--trajet">
+          <h1 class="panel__title panel__title--xl">TRAJET</h1>
+          <p class="panel__sub">Saisissez vos adresses dans n'importe quel ordre : GPS calcule l'ordre de passage le plus intéressant à partir des temps et distances de conduite réels.</p>
+        </header>
+
+        <section class="tour">
+          <div class="tour__start" id="tour-start"></div>
+          <ol class="tour__list" id="tour-list" aria-label="Destinations"></ol>
+          <div class="tour__add">
+            <button class="btn btn--ghost" id="btn-add"><span aria-hidden="true">+</span> Ajouter une adresse</button>
+            <button class="btn btn--ghost btn--sm" id="btn-bulk">Coller une liste</button>
+          </div>
+        </section>
+
+        <details class="opts" id="tour-opts" open>
+          <summary>Options d'optimisation</summary>
+          <fieldset class="seg" role="radiogroup" aria-label="Objectif">
+            <label><input type="radio" name="objective" value="time" checked><span>Le plus rapide</span></label>
+            <label><input type="radio" name="objective" value="distance"><span>Le plus court (km)</span></label>
+            <label><input type="radio" name="objective" value="economic"><span>Le plus économique</span></label>
+          </fieldset>
+          <label class="switch"><input type="checkbox" id="o-tolls"><span>Éviter les péages</span></label>
+          <label class="switch"><input type="checkbox" id="o-highways"><span>Éviter les autoroutes</span></label>
+          <label class="switch"><input type="checkbox" id="o-return"><span>Revenir au point de départ</span></label>
+          <label class="field field--inline"><span>Départ</span><input type="time" id="o-depart" class="input input--time"></label>
+          <p class="note">Contraintes par destination (première/dernière position, horaires, durée de visite, priorité) : bouton ⋯ de chaque adresse.</p>
+        </details>
+
+        <div class="tour__actions">
+          <button class="btn btn--primary btn--block btn--lg" id="btn-optimize">Optimiser mon trajet</button>
+          <div class="tour__row">
+            <button class="btn btn--ok" id="btn-nav" disabled>Démarrer la navigation</button>
+            <button class="btn btn--ghost" id="btn-save">Enregistrer</button>
+            <button class="btn btn--ghost btn--danger-text" id="btn-reset">Réinitialiser</button>
+          </div>
+        </div>
+
+        <div id="tour-progress" class="progress" hidden><div class="progress__bar"></div><span class="progress__text"></span></div>
+        <div id="tour-result"></div>
+
+      </div>
+    </section>
+
+    <main class="mapwrap">
+      <div id="map" class="map" role="application" aria-label="Carte interactive"></div>
+      <div class="map-tools" id="map-tools"></div>
+      <div class="map-hint" id="poi-hint" hidden></div>
+      <div class="net-status" id="net-status" hidden>Hors connexion</div>
+
+    </main>
+  </div>
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+  <noscript><div class="noscript">GPS nécessite JavaScript.</div></noscript>
+  <script src="vendor/leaflet.js?v=1.2.0"></script>
+  <script src="vendor/maplibre-gl.js?v=1.2.0"></script>
+  <script src="vendor/leaflet-maplibre-gl.js?v=1.2.0"></script>
+  <script src="config/config.js?v=1.2.0"></script>
+  <script src="js/utils.js?v=1.2.0"></script>
+  <script src="js/store.js?v=1.2.0"></script>
+  <script src="js/app.js?v=1.2.0"></script>
+  <script src="js/map.js?v=1.2.0"></script>
+  <script src="js/geolocation.js?v=1.2.0"></script>
+  <script src="js/search.js?v=1.2.0"></script>
+  <script src="js/voice.js?v=1.2.0"></script>
+  <script src="js/favorites.js?v=1.2.0"></script>
+  <script src="js/routing.js?v=1.2.0"></script>
+  <script src="js/poi.js?v=1.2.0"></script>
+  <script src="js/incidents.js?v=1.2.0"></script>
+  <script src="js/weather.js?v=1.2.0"></script>
+  <script src="js/traffic.js?v=1.2.0"></script>
+  <script src="js/alerts.js?v=1.2.0"></script>
+  <script src="js/route-optimizer.js?v=1.2.0"></script>
+  <script src="js/trajet.js?v=1.2.0"></script>
+</body>
+</html>
