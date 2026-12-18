@@ -13,18 +13,22 @@
 
   G.supported = () => 'geolocation' in navigator;
 
+  /* Interrupteur général « Utiliser ma position » (onglet Position), DÉSACTIVÉ par défaut.
+   * Tant qu'il est coupé, l'application n'appelle jamais l'API de géolocalisation : le navigateur ne demande rien. */
+  G.enabled = () => GPS.store.get('geo.enabled') === true;
+  G.setEnabled = function (on) {
+    GPS.store.set('geo.enabled', !!on);
+    if (!on) G.stop();
+    document.documentElement.classList.toggle('geo-off', !on);
+    document.dispatchEvent(new CustomEvent('gps:geo', { detail: { enabled: !!on } }));
+  };
+  document.documentElement.classList.toggle('geo-off', !G.enabled());
   async function ensureConsent() {
-    if (GPS.store.get('geoConsent') === true) return true;
-    const ok = await GPS.ui.modal({
-      title: 'Activer la localisation ?',
-      html: '<p>GPS utilise votre position pour vous situer sur la carte, calculer les itinéraires depuis votre emplacement et vous guider.</p>' +
-        '<p class="muted">Votre position reste sur cet appareil. Elle n\'est envoyée qu\'aux services de calcul d\'itinéraire au moment d\'un calcul, et au serveur communautaire uniquement si vous publiez un signalement.</p>',
-      buttons: [{ label: 'Pas maintenant', value: false }, { label: 'Autoriser', value: true, primary: true }]
-    });
-    if (ok) GPS.store.set('geoConsent', true);
-    return !!ok;
+    if (G.enabled()) return true;
+    GPS.ui.toast('Localisation désactivée. Activez-la dans l\'onglet Position si vous le souhaitez.', 'info', { duration: 6000, action: { label: 'Onglet Position', run: () => { location.href = 'position.html'; } } });
+    return false;
   }
-  G.revokeConsent = () => { GPS.store.set('geoConsent', false); G.stop(); };
+  G.revokeConsent = () => G.setEnabled(false);
 
   function toFix(pos) {
     const c = pos.coords;

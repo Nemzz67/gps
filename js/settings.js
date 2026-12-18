@@ -134,9 +134,6 @@
   }
 
   function data() {
-    const gc = $('#geo-consent');
-    gc.checked = GPS.store.get('geoConsent') === true;
-    gc.addEventListener('change', () => { if (gc.checked) GPS.store.set('geoConsent', true); else GPS.geo.revokeConsent(); });
     $('#export').addEventListener('click', () => {
       const blob = new Blob([JSON.stringify({ app: 'GPS', version: GPS.config.version, exportedAt: new Date().toISOString(), data: GPS.store.exportAll() }, null, 2)], { type: 'application/json' });
       const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'gps-donnees-' + new Date().toISOString().slice(0, 10) + '.json'; a.click();
@@ -187,7 +184,7 @@
           '<p><strong>1.</strong> Scannez ce QR code avec l\'appareil photo du téléphone.</p>' +
           '<p><strong>2. Android (Chrome)</strong> : menu ⋮ → <em>Installer l\'application</em> (ou le bandeau « Installer »).</p>' +
           '<p><strong>2. iPhone (Safari)</strong> : bouton Partager <span aria-hidden="true">⬆︎</span> → <em>Sur l\'écran d\'accueil</em>.</p>' +
-          '<p><strong>3.</strong> Ouvrez l\'icône GPS et autorisez la localisation.</p>' +
+          '<p><strong>3.</strong> Ouvrez l\'icône GPS. La localisation est désactivée par défaut (onglet Position pour l\'activer).</p>' +
           '<p class="install__url"><a href="' + U.esc(url) + '" target="_blank" rel="noopener">' + U.esc(url) + '</a> <button type="button" class="btn btn--ghost btn--sm" id="install-copy">Copier</button></p>' +
           '<button type="button" class="btn btn--primary" data-install hidden>Installer sur cet appareil</button>' +
         '</div>' +

@@ -24,6 +24,10 @@ par exemple derrière un reverse-proxy (Caddy/Nginx) ou un tunnel.
 
 
 
+## Nouveautés v1.4
+
+- **Onglet Position** : interrupteur « Utiliser ma position », **désactivé par défaut**. Tant qu'il est coupé, l'application n'appelle jamais l'API de géolocalisation (aucune demande du navigateur) ; les commandes qui en dépendent sont masquées et le guidage réel est refusé (la démo reste disponible).
+
 ## Nouveautés v1.3
 
 - **Thème jour / nuit automatique** : bascule selon la hauteur réelle du soleil à l'endroit affiché sur la carte (aucune position demandée). Bouton ☀/🌙 sur la carte : Auto → Jour → Nuit.

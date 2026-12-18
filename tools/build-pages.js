@@ -5,7 +5,7 @@
 const fs = require('fs');
 const path = require('path');
 const ROOT = path.join(__dirname, '..');
-const V = '1.3.0';
+const V = '1.4.0';
 
 const NAV = [
   { page: 'carte', href: 'index.html', label: 'Carte', icon: '<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/>' },
@@ -13,6 +13,7 @@ const NAV = [
   { page: 'trajet', href: 'trajet.html', label: 'TRAJET', icon: '<circle cx="5" cy="6" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="12" cy="19" r="2"/><path d="M7 6h10M6 8l5 9M18 8l-5 9"/>', strong: true },
   { page: 'alertes', href: 'alertes.html', label: 'Alertes', icon: '<path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17v.5"/>' },
   { page: 'favoris', href: 'favoris.html', label: 'Favoris', icon: '<path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9L12 3z"/>' },
+  { page: 'position', href: 'position.html', label: 'Position', icon: '<path d="M12 21s-7-6.1-7-11.5a7 7 0 0 1 14 0C19 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>' },
   { page: 'parametres', href: 'parametres.html', label: 'Réglages', icon: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>' }
 ];
 
@@ -82,6 +83,7 @@ const PAGES = [
   { file: 'trajet.html', page: 'trajet', title: 'TRAJET', description: 'Optimisation automatique de l\'ordre de passage d\'une tournée.', panel: read('trajet.html'), css: ['css/trajet.css'], js: ['js/route-optimizer.js', 'js/trajet.js'], sheet: 'full' },
   { file: 'alertes.html', page: 'alertes', title: 'Alertes', description: 'Alertes routières, dangers et signalements communautaires.', panel: read('alertes.html'), css: ['css/alertes.css'], js: ['js/pages/alertes.js'] },
   { file: 'favoris.html', page: 'favoris', title: 'Favoris', description: 'Domicile, travail, favoris, historique et tournées enregistrées.', panel: read('favoris.html'), js: ['js/pages/favoris.js'], sheet: 'full' },
+  { file: 'position.html', page: 'position', title: 'Position', description: 'Activer ou non l\'utilisation de votre position (désactivée par défaut).', panel: read('position.html'), js: ['js/pages/position.js'], sheet: 'full' },
   { file: 'parametres.html', page: 'parametres', title: 'Paramètres', description: 'Thème, voix, alertes, unités et préférences d\'itinéraire.', panel: read('parametres.html'), js: ['vendor/qrcode.js', 'js/settings.js'], sheet: 'full' }
 ];
 

@@ -58,7 +58,7 @@ async function pickSuggestion(page, selector, text) {
   console.log('Tests de bout en bout (Chrome)');
 
   await test('Les 6 pages s\'ouvrent en file:// (double-clic) sans erreur JavaScript', async () => {
-    for (const p of ['index.html', 'trajet.html', 'navigation.html', 'alertes.html', 'favoris.html', 'parametres.html']) {
+    for (const p of ['index.html', 'trajet.html', 'navigation.html', 'alertes.html', 'favoris.html', 'position.html', 'parametres.html']) {
       const errors = [];
       const page = await newPage(browser, errors);
       await page.goto(FILE(p), { waitUntil: 'domcontentloaded' });
@@ -256,6 +256,18 @@ async function pickSuggestion(page, selector, text) {
     await new Promise((r) => setTimeout(r, 800));
     assert.strictEqual(await pg.$('#start-me'), null);
     assert.strictEqual(await pg.evaluate(() => window.__geoCalls + (document.querySelector('.modal') ? 100 : 0)), 0, 'position demandée');
+    // Localisation désactivée par défaut : bouton « me localiser » masqué, guidage réel refusé sans demande
+    await pg.goto(FILE('index.html'), { waitUntil: 'domcontentloaded' });
+    assert.strictEqual(await pg.$eval('#btn-locate', (e) => getComputedStyle(e).display), 'none');
+    await pg.goto(FILE('navigation.html?from=50.84671,4.35252,Grand-Place&to=50.88870,4.33899,Atomium'), { waitUntil: 'domcontentloaded' });
+    await pg.waitForSelector('#go', { timeout: 60000 });
+    await pg.$eval('#go', (e) => e.click());
+    await new Promise((r) => setTimeout(r, 800));
+    assert.ok(!(await pg.evaluate(() => document.documentElement.classList.contains('is-guiding'))), 'guidage lancé sans localisation');
+    // Onglet Position : interrupteur coupé par défaut
+    await pg.goto(FILE('position.html'), { waitUntil: 'domcontentloaded' });
+    assert.strictEqual(await pg.$eval('#geo-switch', (e) => e.checked), false);
+    assert.strictEqual(await pg.evaluate(() => window.__geoCalls), 0, 'position demandée');
     await pg.close();
     // 2) Bouton manuel de la carte avec permission accordée
     const ctx = await browser.createBrowserContext();
@@ -263,14 +275,19 @@ async function pickSuggestion(page, selector, text) {
     const p = await ctx.newPage();
     await p.setGeolocation({ latitude: 50.8503, longitude: 4.3517, accuracy: 10 });
     await p.goto(HTTP + 'index.html', { waitUntil: 'domcontentloaded' });
-    await p.evaluate(() => localStorage.setItem('gps.geoConsent', 'true'));
+    // Activation via l'onglet Position (seul endroit où on l'active)
+    await p.goto(HTTP + 'position.html', { waitUntil: 'domcontentloaded' });
+    await p.$eval('#geo-switch', (e) => e.click());
+    await p.waitForFunction(() => GPS.geo.last && Math.abs(GPS.geo.last.lat - 50.8503) < 1e-4, { timeout: 15000 });
+    await p.goto(HTTP + 'index.html', { waitUntil: 'domcontentloaded' });
     await p.click('#btn-locate');
     await p.waitForFunction(() => GPS.geo.last && Math.abs(GPS.geo.last.lat - 50.8503) < 1e-4, { timeout: 15000 });
     // Refus de permission → message d'erreur clair
     const ctx2 = await browser.createBrowserContext();
     const p2 = await ctx2.newPage();
     await p2.goto(HTTP + 'index.html', { waitUntil: 'domcontentloaded' });
-    await p2.evaluate(() => localStorage.setItem('gps.geoConsent', 'true'));
+    await p2.evaluate(() => localStorage.setItem('gps.geo.enabled', 'true'));
+    await p2.reload({ waitUntil: 'domcontentloaded' });
     await p2.click('#btn-locate');
     await p2.waitForSelector('.toast--error', { timeout: 20000 });
     const msg = await p2.$eval('.toast--error', (e) => e.textContent);

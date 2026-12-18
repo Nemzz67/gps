@@ -4,18 +4,18 @@
  *   conformément à la politique d'usage des tuiles OpenStreetMap).
  * - Itinéraires, recherche, trafic, signalements, météo : réseau uniquement (jamais de données périmées présentées comme actuelles).
  */
-const VERSION = 'gps-v1.3.0';
+const VERSION = 'gps-v1.4.0';
 const SHELL = 'shell-' + VERSION;
 const TILES = 'tiles-v1';
 const MAX_TILES = 1500;
 const TILE_MAX_AGE = 7 * 86400e3;
 const ASSETS = [
-  './', 'index.html', 'trajet.html', 'navigation.html', 'alertes.html', 'favoris.html', 'parametres.html', 'offline.html', 'manifest.json',
+  './', 'index.html', 'trajet.html', 'navigation.html', 'alertes.html', 'favoris.html', 'parametres.html', 'position.html', 'offline.html', 'manifest.json',
   'vendor/leaflet.js', 'vendor/leaflet.css', 'vendor/maplibre-gl.js', 'vendor/maplibre-gl.css', 'vendor/leaflet-maplibre-gl.js', 'vendor/qrcode.js', 'vendor/images/layers.png', 'vendor/images/layers-2x.png', 'vendor/images/marker-icon.png',
   'config/config.js', 'css/style.css', 'css/map.css', 'css/trajet.css', 'css/navigation.css', 'css/alertes.css', 'css/responsive.css',
   'js/utils.js', 'js/store.js', 'js/app.js', 'js/map.js', 'js/geolocation.js', 'js/search.js', 'js/voice.js', 'js/favorites.js', 'js/routing.js',
   'js/poi.js', 'data/borders.js', 'js/radars.js', 'js/incidents.js', 'js/weather.js', 'js/traffic.js', 'js/alerts.js', 'js/route-optimizer.js', 'js/trajet.js', 'js/navigation.js',
-  'js/settings.js', 'js/pages/home.js', 'js/pages/alertes.js', 'js/pages/favoris.js',
+  'js/settings.js', 'js/pages/position.js', 'js/pages/home.js', 'js/pages/alertes.js', 'js/pages/favoris.js',
   'assets/icons/icon.svg', 'assets/icons/icon-192.png', 'assets/icons/icon-512.png', 'assets/icons/maskable-512.png', 'assets/icons/apple-touch-icon.png'
 ];
 const TILE_HOSTS = /tiles\.openfreemap\.org$|(^|\.)tile\.openstreetmap\.org$|tile\.openstreetmap\.fr$/;

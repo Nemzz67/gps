@@ -269,10 +269,17 @@
       '</div>' +
       '<div class="ractions">' +
       '<button class="btn btn--ok btn--lg" id="go">▶ Démarrer le guidage</button>' +
+      (GPS.geo.enabled() ? '' : '<p class="note">Le guidage suit votre voiture : il a besoin de la localisation, actuellement désactivée (<a href="position.html">onglet Position</a>). La démo fonctionne sans.</p>') +
       '<div class="tour__row"><button class="btn btn--ghost btn--sm" id="sim">Démo (simulation)</button><button class="btn btn--ghost btn--sm" id="save-route">Enregistrer</button></div>' +
       '</div>';
     U.$$('.rcard', box).forEach((b) => b.addEventListener('click', () => selectRoute(+b.dataset.i)));
-    $('#go').addEventListener('click', () => startGuidance(false));
+    $('#go').addEventListener('click', () => {
+      if (!GPS.geo.enabled()) {
+        GPS.ui.toast('Localisation désactivée : le guidage ne peut pas suivre votre voiture. Activez-la dans l\'onglet Position si vous le souhaitez.', 'info', { duration: 7000, action: { label: 'Onglet Position', run: () => { location.href = 'position.html'; } } });
+        return;
+      }
+      startGuidance(false);
+    });
     $('#sim').addEventListener('click', () => startGuidance(true));
     $('#save-route').addEventListener('click', () => {
       GPS.favorites.saveRoute({ from: pick(wps[0]), to: pick(wps[wps.length - 1]), via: wps.slice(1, -1).map(pick), distance: routes[sel].distance, duration: routes[sel].duration, options: ctx.opts });
@@ -776,7 +783,7 @@
       GPS.map.contextActions.unshift({ label: 'Aller ici', run: (ll) => { wps[wps.length - 1] = newWp({ lat: ll[0], lon: ll[1], label: ll.map((v) => v.toFixed(5)).join(', ') }); renderWps(); drawWps(); calculate(); } });
       document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && nav) stopGuidance(); });
       // Calcul automatique si départ et arrivée sont connus
-      if (wps[wps.length - 1].lat != null && (wps[0].lat != null || (wps[0].me && GPS.store.get('geoConsent')))) calculate();
+      if (wps[wps.length - 1].lat != null && (wps[0].lat != null || (wps[0].me && GPS.store.get('geo.enabled')))) calculate();
       else if (wps[wps.length - 1].lat != null) {
         status('Indiquez le départ ou autorisez la localisation, puis « Calculer ».');
       }

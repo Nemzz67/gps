@@ -1,0 +1,33 @@
+        <header class="panel__head">
+          <h1 class="panel__title">Position</h1>
+        </header>
+
+        <section class="block">
+          <label class="switch switch--big"><input type="checkbox" id="geo-switch"><span>Utiliser ma position</span></label>
+          <p class="geo-state" id="geo-state" role="status"></p>
+        </section>
+
+        <section class="block">
+          <h2 class="block__title">Désactivée (par défaut)</h2>
+          <ul class="sources">
+            <li>L'application ne demande jamais votre position et le navigateur n'affiche aucune demande.</li>
+            <li>Carte, recherche, itinéraires, TRAJET, radars, alertes et démo de guidage fonctionnent : le départ se saisit.</li>
+          </ul>
+        </section>
+
+        <section class="block">
+          <h2 class="block__title">Activée</h2>
+          <ul class="sources">
+            <li>Bouton « me localiser » sur la carte.</li>
+            <li>Guidage réel qui suit votre voiture (recalcul si vous quittez la route).</li>
+            <li>Signalement à votre position exacte.</li>
+          </ul>
+          <p class="note">Le navigateur vous demandera une fois son autorisation. Votre position reste sur l'appareil ; elle n'est envoyée qu'au service de calcul d'itinéraire pendant un guidage.</p>
+          <button type="button" class="btn btn--ghost btn--sm" id="geo-test" data-needs-geo>Me localiser maintenant</button>
+        </section>
+
+        <section class="block block--muted">
+          <h2 class="block__title">Autorisation du navigateur</h2>
+          <p class="note" id="geo-perm">Vérification…</p>
+          <p class="note">Couper l'interrupteur suffit : l'application ne lira plus votre position. Pour retirer aussi l'autorisation du navigateur : réglages du site (icône 🔒 à côté de l'adresse) ou, pour l'application installée, réglages du téléphone → Applications → GPS → Autorisations.</p>
+        </section>

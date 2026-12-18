@@ -306,3 +306,10 @@ input[type="range"] { width: 100%; accent-color: var(--accent); }
 @media (prefers-reduced-motion: reduce) { .fold__arrow { transition: none; } }
 .badge--info { background: rgba(47,123,255,.14); color: #1d5fd6; }
 [data-theme="dark"] .badge--info { background: rgba(110,160,255,.18); color: #9cc0ff; }
+
+/* Localisation coupée : les commandes qui en dépendent disparaissent */
+.geo-off [data-needs-geo] { display: none !important; }
+.switch--big span { font-size: 18px; font-weight: 800; }
+.geo-state { margin: 10px 0 0; padding: 10px 12px; border-radius: 10px; font-size: 14px; }
+.geo-state.is-on { background: var(--ok-soft, rgba(16,160,90,.12)); }
+.geo-state.is-off { background: var(--surface-2, rgba(127,127,127,.12)); }

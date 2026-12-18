@@ -75,7 +75,7 @@
       '<fieldset class="seg" role="radiogroup" aria-label="Gravité"><label><input type="radio" name="sev" value="1"><span>Faible</span></label><label><input type="radio" name="sev" value="2" checked><span>Moyenne</span></label><label><input type="radio" name="sev" value="3"><span>Élevée</span></label></fieldset>' +
       '<label class="field"><span>Description (facultative)</span><textarea name="desc" maxlength="280" placeholder="Ex. : voie de droite bloquée"></textarea></label>' +
       '<p class="report-pos" id="rf-pos"></p>' +
-      '<div class="tour__row"><button type="button" class="btn btn--ghost btn--sm" id="rf-gps">Ma position GPS</button><button type="button" class="btn btn--ghost btn--sm" id="rf-map">Choisir sur la carte</button></div>' +
+      '<div class="tour__row"><button type="button" class="btn btn--ghost btn--sm" id="rf-gps" data-needs-geo>Ma position GPS</button><button type="button" class="btn btn--ghost btn--sm" id="rf-map">Choisir sur la carte</button></div>' +
       '<p class="note">Date et heure enregistrées automatiquement. Le signalement expire après une durée propre à sa catégorie et peut être confirmé ou invalidé par les autres conducteurs. Mode : ' + U.esc(GPS.incidents.modeLabel()) + '.</p>' +
       '<div class="tour__row"><button type="button" class="btn btn--ghost" id="rf-cancel">Annuler</button><button type="submit" class="btn btn--warn" id="rf-send">Publier</button></div></form>';
     box.querySelector('.rgrid').addEventListener('click', (e) => {
@@ -146,7 +146,7 @@
         if (!isNaN(lat) && !isNaN(lon)) { GPS.map.get().setView([lat, lon], 16); setTimeout(() => openForm({ lat, lon, source: 'map' }), 50); }
         history.replaceState(null, '', 'alertes.html');
       }
-      if (GPS.store.get('geoConsent')) GPS.geo.locateOnce().then((f) => { if (f && !q) GPS.map.get().setView([f.lat, f.lon], 14); });
+      if (GPS.store.get('geo.enabled')) GPS.geo.locateOnce().then((f) => { if (f && !q) GPS.map.get().setView([f.lat, f.lon], 14); });
     }
   };
 })(window.GPS = window.GPS || {});

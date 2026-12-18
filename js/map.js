@@ -182,7 +182,7 @@
     const box = U.$('#map-tools');
     if (!box) return;
     box.innerHTML =
-      '<button class="fab" id="btn-locate" aria-label="Ma position" title="Ma position">' + icon('locate') + '</button>' +
+      '<button class="fab" id="btn-locate" data-needs-geo aria-label="Ma position" title="Ma position">' + icon('locate') + '</button>' +
       '<button class="fab" id="btn-style" aria-label="Fond de carte" title="Fond de carte">' + icon('layers') + '</button>' +
       '<button class="fab" data-theme-toggle aria-label="Thème clair ou sombre" title="Thème clair / sombre">' + icon('theme') + '</button>';
     U.$('#btn-locate').addEventListener('click', () => GPS.geo && GPS.geo.locateOnce({ fly: true }));

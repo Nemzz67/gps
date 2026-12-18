@@ -12,13 +12,13 @@
   <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="stylesheet" href="vendor/leaflet.css?v=1.3.0">
-  <link rel="stylesheet" href="vendor/maplibre-gl.css?v=1.3.0">
-  <link rel="stylesheet" href="css/style.css?v=1.3.0">
-  <link rel="stylesheet" href="css/map.css?v=1.3.0">
-  <link rel="stylesheet" href="css/navigation.css?v=1.3.0">
-  <link rel="stylesheet" href="css/alertes.css?v=1.3.0">
-  <link rel="stylesheet" href="css/responsive.css?v=1.3.0">
+  <link rel="stylesheet" href="vendor/leaflet.css?v=1.4.0">
+  <link rel="stylesheet" href="vendor/maplibre-gl.css?v=1.4.0">
+  <link rel="stylesheet" href="css/style.css?v=1.4.0">
+  <link rel="stylesheet" href="css/map.css?v=1.4.0">
+  <link rel="stylesheet" href="css/navigation.css?v=1.4.0">
+  <link rel="stylesheet" href="css/alertes.css?v=1.4.0">
+  <link rel="stylesheet" href="css/responsive.css?v=1.4.0">
 </head>
 <body data-page="navigation">
   <a class="skip" href="#panel">Aller au contenu</a>
@@ -32,6 +32,7 @@
       <a href="trajet.html" data-page="trajet" class="nav__item nav__item--strong"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="6" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="12" cy="19" r="2"/><path d="M7 6h10M6 8l5 9M18 8l-5 9"/></svg><span>TRAJET</span></a>
       <a href="alertes.html" data-page="alertes" class="nav__item"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17v.5"/></svg><span>Alertes</span></a>
       <a href="favoris.html" data-page="favoris" class="nav__item"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9L12 3z"/></svg><span>Favoris</span></a>
+      <a href="position.html" data-page="position" class="nav__item"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.1-7-11.5a7 7 0 0 1 14 0C19 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span>Position</span></a>
       <a href="parametres.html" data-page="parametres" class="nav__item"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Réglages</span></a>
       <span class="nav__spacer"></span>
       <button class="nav__item nav__install" data-install hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg><span>Installer</span></button>
@@ -129,26 +130,26 @@
   </div>
   <div class="toasts" id="toasts" aria-live="polite"></div>
   <noscript><div class="noscript">GPS nécessite JavaScript.</div></noscript>
-  <script src="vendor/leaflet.js?v=1.3.0"></script>
-  <script src="vendor/maplibre-gl.js?v=1.3.0"></script>
-  <script src="vendor/leaflet-maplibre-gl.js?v=1.3.0"></script>
-  <script src="config/config.js?v=1.3.0"></script>
-  <script src="js/utils.js?v=1.3.0"></script>
-  <script src="js/store.js?v=1.3.0"></script>
-  <script src="js/app.js?v=1.3.0"></script>
-  <script src="js/map.js?v=1.3.0"></script>
-  <script src="js/geolocation.js?v=1.3.0"></script>
-  <script src="js/search.js?v=1.3.0"></script>
-  <script src="js/voice.js?v=1.3.0"></script>
-  <script src="js/favorites.js?v=1.3.0"></script>
-  <script src="js/routing.js?v=1.3.0"></script>
-  <script src="js/poi.js?v=1.3.0"></script>
-  <script src="data/borders.js?v=1.3.0"></script>
-  <script src="js/radars.js?v=1.3.0"></script>
-  <script src="js/incidents.js?v=1.3.0"></script>
-  <script src="js/weather.js?v=1.3.0"></script>
-  <script src="js/traffic.js?v=1.3.0"></script>
-  <script src="js/alerts.js?v=1.3.0"></script>
-  <script src="js/navigation.js?v=1.3.0"></script>
+  <script src="vendor/leaflet.js?v=1.4.0"></script>
+  <script src="vendor/maplibre-gl.js?v=1.4.0"></script>
+  <script src="vendor/leaflet-maplibre-gl.js?v=1.4.0"></script>
+  <script src="config/config.js?v=1.4.0"></script>
+  <script src="js/utils.js?v=1.4.0"></script>
+  <script src="js/store.js?v=1.4.0"></script>
+  <script src="js/app.js?v=1.4.0"></script>
+  <script src="js/map.js?v=1.4.0"></script>
+  <script src="js/geolocation.js?v=1.4.0"></script>
+  <script src="js/search.js?v=1.4.0"></script>
+  <script src="js/voice.js?v=1.4.0"></script>
+  <script src="js/favorites.js?v=1.4.0"></script>
+  <script src="js/routing.js?v=1.4.0"></script>
+  <script src="js/poi.js?v=1.4.0"></script>
+  <script src="data/borders.js?v=1.4.0"></script>
+  <script src="js/radars.js?v=1.4.0"></script>
+  <script src="js/incidents.js?v=1.4.0"></script>
+  <script src="js/weather.js?v=1.4.0"></script>
+  <script src="js/traffic.js?v=1.4.0"></script>
+  <script src="js/alerts.js?v=1.4.0"></script>
+  <script src="js/navigation.js?v=1.4.0"></script>
 </body>
 </html>
