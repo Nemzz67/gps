@@ -22,7 +22,7 @@
   };
 
   const DEFAULTS = {
-    theme: 'auto',              // auto | light | dark
+    theme: 'auto',              // auto (jour/nuit selon le soleil) | light | dark | system
     units: 'km',                // km | mi
     voiceEnabled: true,
     voiceURI: '',
@@ -33,9 +33,9 @@
       accident: true, jam: true, blocked: true, works: true, breakdown: true, object: true,
       danger: true, weather: true, other: true, speedcam: true, speedlimit: true, traffic: true, official: true
     },
-    speedCameraMode: 'zone',    // off | zone | precise (plafonné par la loi du pays)
+    speedCameraMode: 'precise',    // off | zone | precise (plafonné par la loi du pays)
     speedTolerance: 5,          // km/h au-delà de la limite avant alerte
-    routeMode: 'fastest',       // fastest | shortest | economic
+    routeMode: 'best',       // fastest | shortest | economic
     avoidTolls: false,
     avoidHighways: false,
     avoidFerries: false,
@@ -65,8 +65,29 @@
     onChange(fn) { listeners.push(fn); },
     effectiveTheme() {
       const t = settings.get('theme');
-      if (t === 'auto') return window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      if (t === 'system') return window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      if (t === 'auto') return settings.isNight() ? 'dark' : 'light';
       return t;
+    },
+    /* Jour / nuit selon la hauteur réelle du soleil à l'endroit affiché sur la carte (sans demander la position).
+       Formules NOAA simplifiées, précision ~1 min. Nuit = soleil sous -3° (crépuscule civil entamé). */
+    sunElevation(lat, lon, date) {
+      const d = date || new Date();
+      const rad = Math.PI / 180;
+      const jd = d.getTime() / 86400000 + 2440587.5, n = jd - 2451545.0;
+      const L = (280.460 + 0.9856474 * n) % 360, g = ((357.528 + 0.9856003 * n) % 360) * rad;
+      const lambda = (L + 1.915 * Math.sin(g) + 0.020 * Math.sin(2 * g)) * rad;
+      const eps = (23.439 - 0.0000004 * n) * rad;
+      const dec = Math.asin(Math.sin(eps) * Math.sin(lambda));
+      const ra = Math.atan2(Math.cos(eps) * Math.sin(lambda), Math.cos(lambda));
+      const gmst = (18.697374558 + 24.06570982441908 * n) % 24;
+      const ha = ((gmst * 15 + lon) * rad) - ra;
+      return Math.asin(Math.sin(lat * rad) * Math.sin(dec) + Math.cos(lat * rad) * Math.cos(dec) * Math.cos(ha)) / rad;
+    },
+    isNight() {
+      const v = store.get('lastView');
+      const c = v && v.center ? v.center : [50.8466, 4.3528];
+      return settings.sunElevation(c[0], c[1]) < -3;
     },
     applyTheme() {
       document.documentElement.dataset.theme = settings.effectiveTheme();
@@ -86,6 +107,12 @@
   // Thème appliqué au plus tôt pour éviter un flash
   settings.applyTheme();
   if (window.matchMedia) matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => settings.applyTheme());
+  // Bascule jour/nuit automatique : contrôle chaque minute, prévient la carte si le thème change
+  let lastTheme = settings.effectiveTheme();
+  setInterval(() => {
+    const t = settings.effectiveTheme();
+    if (t !== lastTheme) { lastTheme = t; settings.applyTheme(); listeners.forEach((fn) => fn('theme', settings.get('theme'))); }
+  }, 60000);
 
   GPS.store = store;
   GPS.settings = settings;

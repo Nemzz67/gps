@@ -295,3 +295,14 @@ input[type="range"] { width: 100%; accent-color: var(--accent); }
 .install__txt { flex: 1 1 220px; font-size: 14px; line-height: 1.45; }
 .install__txt p { margin: 0 0 8px; }
 .install__url { word-break: break-all; font-size: 13px; }
+
+/* Sections repliables */
+.fold__btn { all: unset; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 36px; cursor: pointer; font: inherit; color: inherit; letter-spacing: inherit; text-transform: inherit; border-radius: 8px; }
+.fold__btn:focus-visible { outline: 2px solid var(--accent, #2f7bff); outline-offset: 2px; }
+.fold__arrow { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--surface-2, rgba(127,127,127,.12)); transition: transform .2s ease; }
+.fold__arrow::before { content: ""; width: 8px; height: 8px; border-right: 2.5px solid currentColor; border-bottom: 2.5px solid currentColor; transform: translateY(-2px) rotate(45deg); }
+.is-folded .fold__arrow { transform: rotate(-90deg); }
+.is-folded .fold__body { display: none; }
+@media (prefers-reduced-motion: reduce) { .fold__arrow { transition: none; } }
+.badge--info { background: rgba(47,123,255,.14); color: #1d5fd6; }
+[data-theme="dark"] .badge--info { background: rgba(110,160,255,.18); color: #9cc0ff; }

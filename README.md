@@ -23,6 +23,16 @@ Sur smartphone : servez l'application en HTTPS (géolocalisation et installation
 par exemple derrière un reverse-proxy (Caddy/Nginx) ou un tunnel.
 
 
+
+## Nouveautés v1.3
+
+- **Thème jour / nuit automatique** : bascule selon la hauteur réelle du soleil à l'endroit affiché sur la carte (aucune position demandée). Bouton ☀/🌙 sur la carte : Auto → Jour → Nuit.
+- **Radars fixes sur toute la carte** (zoom ≥ 10) : OpenStreetMap via Overpass, cache 24 h. Affichés uniquement dans les pays où la loi l'autorise (BE, NL, GB, IE) et à plus de 3 km d'un pays où c'est interdit (frontières Natural Earth, `data/borders.js`). Pas de radars mobiles ni de position de la police.
+- **Position jamais demandée** pour calculer un itinéraire ou une tournée : le départ se saisit. Elle n'est demandée que pour le guidage réel (suivre la voiture) ou le bouton « me localiser ».
+- **Mode « Meilleur (rapide + court) »** par défaut : calcule le plus rapide (et ses alternatives) ET le plus court, puis classe avec 1 km = 30 s ; les badges indiquent le meilleur choix, le plus rapide et le plus court. Les variantes ne respectant pas les options (sans autoroute, sans péage…) sont écartées.
+- **TRAJET** : optimum garanti (méthode exacte) jusqu'à 16 destinations.
+- Flèches de sens le long de l'itinéraire, zoom jusqu'à 21, sections « À proximité » et « Afficher sur la carte » repliables (flèche).
+
 ## Installer sur un téléphone (QR code)
 
 L'application est publiée sur **https://nemzz67.github.io/gps/** (GitHub Pages, dépôt `Nemzz67/gps`).
@@ -48,7 +58,7 @@ Pour mettre à jour la version en ligne : `git add -A && git commit -m "…" && 
 1. Géocodage de chaque adresse (Photon / Nominatim) ou point choisi sur la carte.
 2. **Matrice des temps et distances de conduite réels** entre toutes les adresses (Valhalla), avec les options choisies (péages, autoroutes).
 3. Optimisation :
-   - **Méthode exacte** (Held-Karp) jusqu'à 12 destinations libres sans créneau horaire → *optimum garanti* pour cette matrice ;
+   - **Méthode exacte** (Held-Karp) jusqu'à 16 destinations libres sans créneau horaire → *optimum garanti* pour cette matrice ;
    - **Énumération complète** jusqu'à 8 destinations avec créneaux/priorités → *optimum garanti* ;
    - au-delà : **plus proche voisin + insertion + 2-opt + Or-opt + recherche locale itérée** → *meilleure solution trouvée* (l'application l'indique, l'optimum n'est pas garanti).
 4. Affichage : ordre initial / nouvel ordre, distance, temps de conduite, durée totale, carburant estimé, gains et pourcentage, étapes cliquables, marqueurs lettre + numéro de passage, tracé.

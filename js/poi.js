@@ -19,18 +19,21 @@
     speedlimit:  { label: 'Limitations (panneaux)', icon: '⓹', color: '#c92a2a', q: 'node["traffic_sign"~"maxspeed"]', hidden: true }
   };
 
-  let endpoint = 0;
+  // Dernier serveur Overpass qui a répondu, mémorisé 1 h (évite d'attendre un serveur en panne à chaque requête)
+  let endpoint = (function () { const e = GPS.store.get('overpass.ep'); return e && Date.now() - e.t < 3600000 ? e.i : 0; })();
   P.overpass = async function (query, signal) {
     const urls = GPS.config.overpassUrls;
     let lastErr;
     for (let k = 0; k < urls.length; k++) {
       const url = urls[(endpoint + k) % urls.length];
       try {
-        const res = await U.fetchJSON(url, { method: 'POST', body: 'data=' + encodeURIComponent(query), headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, timeout: 25000, signal });
+        const last = k === urls.length - 1;
+        const res = await U.fetchJSON(url, { method: 'POST', body: 'data=' + encodeURIComponent(query), headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, timeout: last ? 30000 : 15000, signal });
         // Overpass peut répondre 200 avec une erreur d'exécution : ne jamais la confondre avec « aucun résultat »
         if (!res || typeof res !== 'object' || !Array.isArray(res.elements)) throw new U.ApiError('Réponse Overpass invalide');
         if (res.remark && /error|timed out|out of memory/i.test(res.remark)) throw new U.ApiError('Overpass : ' + res.remark.slice(0, 120));
         endpoint = (endpoint + k) % urls.length;
+        GPS.store.set('overpass.ep', { i: endpoint, t: Date.now() });
         return res;
       } catch (e) {
         if (signal && signal.aborted) throw e;

@@ -5,9 +5,10 @@
           <section class="block">
             <h2 class="block__title">Apparence</h2>
             <fieldset class="seg" role="radiogroup" aria-label="Thème">
-              <label><input type="radio" name="theme" value="auto"><span>Auto</span></label>
-              <label><input type="radio" name="theme" value="light"><span>Clair</span></label>
-              <label><input type="radio" name="theme" value="dark"><span>Sombre</span></label>
+              <label><input type="radio" name="theme" value="auto"><span>Jour / nuit auto</span></label>
+              <label><input type="radio" name="theme" value="light"><span>Jour</span></label>
+              <label><input type="radio" name="theme" value="dark"><span>Nuit</span></label>
+              <label><input type="radio" name="theme" value="system"><span>Système</span></label>
             </fieldset>
             <fieldset class="seg" role="radiogroup" aria-label="Unités">
               <label><input type="radio" name="units" value="km"><span>Kilomètres</span></label>
@@ -39,6 +40,7 @@
           <section class="block">
             <h2 class="block__title">Préférences d'itinéraire</h2>
             <fieldset class="seg" role="radiogroup" aria-label="Type d'itinéraire">
+              <label><input type="radio" name="routeMode" value="best"><span>Meilleur (rapide + court)</span></label>
               <label><input type="radio" name="routeMode" value="fastest"><span>Rapide</span></label>
               <label><input type="radio" name="routeMode" value="shortest"><span>Court</span></label>
               <label><input type="radio" name="routeMode" value="economic"><span>Économique</span></label>

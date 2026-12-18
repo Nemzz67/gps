@@ -40,21 +40,12 @@
       '<span class="stop__letter stop__letter--start" aria-hidden="true">A</span>' +
       '<div class="stop__field field"><label class="sr-only" for="start-input">Adresse de départ (A)</label>' +
       '<input id="start-input" class="input" placeholder="Adresse de départ" value="' + U.esc(s ? s.label : '') + '"></div>' +
-      '<button class="iconbtn" id="start-me" title="Utiliser ma position" aria-label="Utiliser ma position comme départ">' + ICON.me + '</button>' +
       '<button class="iconbtn" id="start-pick" title="Choisir sur la carte" aria-label="Choisir le départ sur la carte">' + ICON.pick + '</button>' +
       '</div>' + (s && s.lat == null && s.label ? '<p class="stop__warn">Adresse à valider — choisissez une suggestion ou elle sera recherchée au calcul.</p>' : '');
     const input = $('#start-input');
     GPS.search.attach(input, {
       onSelect: (it) => { tour.start = { label: it.label, lat: it.lat, lon: it.lon, source: it.source }; changed(true); },
       onInput: (v) => { tour.start = { label: v, lat: null, lon: null }; invalidate(); save(); }
-    });
-    $('#start-me').addEventListener('click', async () => {
-      const fix = await GPS.geo.locateOnce();
-      if (!fix) return;
-      let label = 'Ma position';
-      try { label = 'Ma position — ' + (await GPS.search.reverse(fix.lat, fix.lon)).label; } catch (e) { /* garde le libellé simple */ }
-      tour.start = { label, lat: fix.lat, lon: fix.lon, source: 'gps' };
-      changed(true);
     });
     $('#start-pick').addEventListener('click', () => pickFor('start'));
   }

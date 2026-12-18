@@ -63,3 +63,15 @@
 
 /* Tracés */
 .route-alt { cursor: pointer; }
+.fab { position: relative; }
+.fab__badge { position: absolute; right: 3px; bottom: 3px; min-width: 15px; height: 15px; border-radius: 8px; font: 800 10px/15px system-ui, sans-serif; text-align: center; background: var(--accent, #2f7bff); color: #fff; }
+/* Radars fixes */
+.cam-wrap { background: none; border: 0; }
+.cam { position: relative; width: 34px; height: 34px; border-radius: 50%; background: #fff; border: 3px solid #d6262b; display: grid; place-items: center; font-size: 15px; box-shadow: 0 2px 6px rgba(0,0,0,.35); }
+.cam b { position: absolute; right: -10px; top: -8px; min-width: 22px; height: 22px; padding: 0 3px; border-radius: 11px; background: #fff; border: 2.5px solid #d6262b; color: #111; font: 800 11px/17px system-ui, sans-serif; text-align: center; }
+[data-theme="dark"] .cam { background: #1b1f27; }
+/* Flèches de sens sur l'itinéraire */
+.chev-wrap { background: none; border: 0; pointer-events: none; }
+.chev { display: block; position: relative; width: 14px; height: 14px; transform: rotate(var(--r)); }
+.chev::before { content: ""; position: absolute; left: 3px; top: 4px; width: 6px; height: 6px; border-left: 2.5px solid #fff; border-top: 2.5px solid #fff; transform: rotate(45deg); opacity: .95; }
+.cam-dot { width: 12px; height: 12px; border-radius: 50%; background: #e0262b; border: 2px solid #fff; box-shadow: 0 1px 3px rgba(0,0,0,.4); }

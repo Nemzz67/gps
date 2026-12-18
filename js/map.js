@@ -11,7 +11,7 @@
     opts = opts || {};
     const saved = GPS.store.get('lastView');
     const view = opts.view || saved || GPS.config.defaultView;
-    map = L.map(id, { zoomControl: false, attributionControl: true, preferCanvas: false, tap: true, maxZoom: 20, zoomSnap: 0.5 })
+    map = L.map(id, { zoomControl: false, attributionControl: true, preferCanvas: false, tap: true, maxZoom: 21, zoomSnap: 0.25, zoomDelta: 0.5, wheelPxPerZoomLevel: 90 })
       .setView(view.center, view.zoom);
     L.control.zoom({ position: 'bottomright', zoomInTitle: 'Zoom avant', zoomOutTitle: 'Zoom arrière' }).addTo(map);
     L.control.scale({ position: 'bottomleft', imperial: GPS.settings.get('units') === 'mi', metric: GPS.settings.get('units') !== 'mi' }).addTo(map);
@@ -20,6 +20,7 @@
     GPS.settings.onChange((k) => { if (k === 'theme' || k === '*') setBase(); });
     if (window.matchMedia) matchMedia('(prefers-color-scheme: dark)').addEventListener('change', setBase);
 
+    if (GPS.radars) GPS.radars.attach(map);
     map.on('moveend', U.debounce(() => {
       const c = map.getCenter();
       GPS.store.set('lastView', { center: [c.lat, c.lng], zoom: map.getZoom() });
@@ -128,7 +129,7 @@
   function addVector(styleSrc, key) {
     const T = GPS.config.tiles;
     {
-      base = L.maplibreGL({ style: styleSrc, attribution: T.attribution, interactive: false, minZoom: 0, maxZoom: 20 }).addTo(map);
+      base = L.maplibreGL({ style: styleSrc, attribution: T.attribution, interactive: false, minZoom: 0, maxZoom: 21 }).addTo(map);
       const gl = base.getMaplibreMap && base.getMaplibreMap();
       if (gl) {
         let warned = false;
@@ -146,7 +147,7 @@
           });
         });
       }
-      map.options.maxZoom = 20;
+      map.options.maxZoom = 21;
       base.bringToBack && base.bringToBack();
     }
   }
@@ -197,8 +198,21 @@
       });
       if (v) M.setStyle(v);
     });
-    U.$('[data-theme-toggle]', box).addEventListener('click', () => {
-      GPS.settings.set('theme', GPS.settings.effectiveTheme() === 'dark' ? 'light' : 'dark');
+    const themeBtn = U.$('[data-theme-toggle]', box);
+    const themeLabel = () => {
+      const t = GPS.settings.get('theme'), night = GPS.settings.effectiveTheme() === 'dark';
+      const txt = t === 'auto' ? 'Jour / nuit automatique (actuellement ' + (night ? 'nuit' : 'jour') + ')' : t === 'dark' ? 'Nuit' : t === 'light' ? 'Jour' : 'Thème du système';
+      themeBtn.title = txt + ' — cliquer pour changer'; themeBtn.setAttribute('aria-label', 'Thème : ' + txt);
+      themeBtn.innerHTML = icon(night ? 'moon' : 'sun') + (t === 'auto' ? '<span class="fab__badge">A</span>' : '');
+      return txt;
+    };
+    themeLabel();
+    GPS.settings.onChange((k) => { if (k === 'theme' || k === '*') themeLabel(); });
+    // Cycle : Auto → Jour → Nuit → Auto
+    themeBtn.addEventListener('click', () => {
+      const t = GPS.settings.get('theme');
+      GPS.settings.set('theme', t === 'auto' ? 'light' : t === 'light' ? 'dark' : 'auto');
+      GPS.ui.toast('Thème : ' + themeLabel(), 'info', { duration: 2200 });
     });
   }
 
@@ -206,6 +220,8 @@
   const ICONS = {
     locate: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="8"/></svg>',
     layers: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 8l10 5 10-5-10-5z"/><path d="m2 13 10 5 10-5"/><path d="m2 17.5 10 5 10-5" opacity=".5"/></svg>',
+    sun: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>',
+    moon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></svg>',
     theme: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor"/></svg>',
     target: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></svg>'
   };
@@ -245,8 +261,44 @@
     group.addLayer(line);
     if (opts.onClick) line.on('click', opts.onClick);
     group.addTo(map);
+    if (!opts.dash && !opts.alt) M.chevrons(coords, group);
     group.line = line;
     return group;
+  };
+
+  /* Flèches de sens régulièrement espacées à l'écran le long d'un tracé (recalculées au zoom / déplacement) */
+  M.chevrons = function (coords, group, opts) {
+    opts = opts || {};
+    const lay = L.layerGroup().addTo(group);
+    const spacing = opts.spacing || 90;
+    function update() {
+      lay.clearLayers();
+      if (!coords || coords.length < 2) return;
+      const z = map.getZoom();
+      const view = map.getPixelBounds().pad(0.15);
+      let acc = spacing / 2, prev = map.project(coords[0], z), n = 0;
+      for (let i = 1; i < coords.length && n < 350; i++) {
+        const cur = map.project(coords[i], z);
+        const seg = prev.distanceTo(cur);
+        while (acc <= seg && seg > 0) {
+          const t = acc / seg;
+          const pt = L.point(prev.x + (cur.x - prev.x) * t, prev.y + (cur.y - prev.y) * t);
+          if (view.contains(pt)) {
+            const ang = Math.atan2(cur.x - prev.x, prev.y - cur.y) * 180 / Math.PI;
+            L.marker(map.unproject(pt, z), { icon: L.divIcon({ className: 'chev-wrap', html: '<i class="chev" style="--r:' + ang.toFixed(0) + 'deg"></i>', iconSize: [14, 14], iconAnchor: [7, 7] }), interactive: false, keyboard: false }).addTo(lay);
+            n++;
+          }
+          acc += spacing;
+        }
+        acc -= seg;
+        prev = cur;
+      }
+    }
+    const deb = U.debounce(update, 120);
+    map.on('zoomend moveend', deb);
+    group.on('remove', () => map.off('zoomend moveend', deb));
+    update();
+    return lay;
   };
 
   M.fit = function (latlngs, pad) {

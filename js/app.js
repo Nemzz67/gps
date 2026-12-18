@@ -139,6 +139,17 @@
     if (!navigator.onLine) update();
   }
 
+  /* ---------- Sections repliables (petite flèche), état mémorisé ---------- */
+  function initFolds() {
+    U.$$('[data-fold]').forEach((sec) => {
+      const key = 'fold.' + sec.dataset.fold;
+      const btn = sec.querySelector('.fold__btn');
+      const set = (open) => { sec.classList.toggle('is-folded', !open); btn.setAttribute('aria-expanded', String(open)); };
+      set(GPS.store.get(key, true));
+      btn.addEventListener('click', () => { const open = sec.classList.contains('is-folded'); set(open); GPS.store.set(key, open); });
+    });
+  }
+
   /* ---------- PWA ---------- */
   let deferredPrompt = null;
   function initPWA() {
@@ -199,6 +210,7 @@
     initSheet();
     initOnline();
     initPWA();
+    initFolds();
     GPS.settings.onChange((k) => { if (k === 'theme' || k === '*') GPS.settings.applyTheme(); });
     ui.checkBackend();
     if (location.protocol === 'file:') document.documentElement.classList.add('is-file');

@@ -26,7 +26,6 @@
         '<span class="wp__dot" aria-hidden="true">' + (kind === 'via' ? i : '') + '</span>' +
         '<div class="field wp__field"><label class="sr-only" for="wp-' + w.id + '">' + ph + '</label>' +
         '<input id="wp-' + w.id + '" class="input' + (w.me ? ' input--me' : '') + '" placeholder="' + ph + '" value="' + U.esc(w.me ? 'Ma position' : w.label) + '"></div>' +
-        (kind === 'start' && !w.me ? '<button type="button" class="iconbtn" data-act="me" title="Ma position" aria-label="Partir de ma position">' + '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>' : '') +
         '<button type="button" class="iconbtn" data-act="pick" title="Choisir sur la carte" aria-label="Choisir ' + ph + ' sur la carte">' + GPS.map.icon('target') + '</button>' +
         (kind === 'via' ? '<button type="button" class="iconbtn iconbtn--danger" data-act="del" aria-label="Supprimer l\'étape">×</button>' : '') +
         '</li>';
@@ -43,7 +42,6 @@
         const b = e.target.closest('[data-act]');
         if (!b) return;
         if (b.dataset.act === 'del') { wps = wps.filter((x) => x !== w); renderWps(); drawWps(); }
-        if (b.dataset.act === 'me') { Object.assign(w, { me: true, label: 'Ma position', lat: null, lon: null }); renderWps(); }
         if (b.dataset.act === 'pick') {
           const ll = await GPS.map.pick('Touchez la carte pour placer ce point');
           if (!ll) return;
@@ -90,7 +88,7 @@
 
   function summarizeOpts() {
     const o = formOptions();
-    const parts = [({ fastest: 'Rapide', shortest: 'Court', economic: 'Économique' })[o.mode]];
+    const parts = [({ best: 'Meilleur (rapide + court)', fastest: 'Rapide', shortest: 'Court', economic: 'Économique' })[o.mode] || 'Meilleur'];
     if (o.avoidTolls) parts.push('sans péage');
     if (o.avoidHighways) parts.push('sans autoroute');
     if (o.preferHighways) parts.push('autoroutes');
@@ -117,8 +115,9 @@
     const pts = [];
     for (const w of wps) {
       if (w.me) {
-        const fix = GPS.geo.last && Date.now() - GPS.geo.last.time < 60000 && !GPS.geo.last.simulated ? GPS.geo.last : await GPS.geo.locateOnce();
-        if (!fix) throw new U.ApiError('Position actuelle indisponible : saisissez une adresse de départ.');
+        // Uniquement après un recalcul pendant le guidage (position déjà connue) : jamais de demande ici
+        const fix = GPS.geo.last;
+        if (!fix) throw new U.ApiError('Indiquez une adresse de départ.');
         w.lat = fix.lat; w.lon = fix.lon; w.heading = fix.heading;
       } else if (w.lat == null) {
         if (!w.label.trim()) throw new U.ApiError(wps.indexOf(w) === wps.length - 1 ? 'Indiquez une destination.' : 'Un point de passage est vide.');
@@ -144,8 +143,25 @@
       drawWps();
       const opts = Object.assign(formOptions(), { alternatives: pts.length === 2, avoid: extra.avoid || [] });
       if (wps[0].me && wps[0].heading != null) opts.heading = wps[0].heading;
-      const main = await GPS.routing.route(pts, opts, calcCtrl.signal);
-      routes = [main].concat(main.alternatives || []);
+      let main;
+      if (opts.mode === 'best') {
+        // « Meilleur » : on calcule le plus rapide (avec alternatives) ET le plus court, puis on retient le meilleur compromis
+        const [fast, short] = await Promise.allSettled([
+          GPS.routing.route(pts, Object.assign({}, opts, { mode: 'fastest' }), calcCtrl.signal),
+          GPS.routing.route(pts, Object.assign({}, opts, { mode: 'shortest', alternatives: false }), calcCtrl.signal)
+        ]);
+        if (fast.status === 'rejected' && short.status === 'rejected') throw fast.reason;
+        const all = [];
+        if (fast.status === 'fulfilled') all.push(fast.value, ...(fast.value.alternatives || []));
+        if (short.status === 'fulfilled') all.push(short.value);
+        // Le mode « plus court » de Valhalla ignore certaines préférences : on écarte toute variante qui ne les respecte pas
+        const ok = all.filter((r) => !(opts.avoidHighways && r.hasHighway) && !(opts.avoidTolls && r.hasToll) && !(opts.avoidFerries && r.hasFerry));
+        routes = pickBest(ok.length ? ok : all);
+        main = routes[0];
+      } else {
+        main = await GPS.routing.route(pts, opts, calcCtrl.signal);
+        routes = [main].concat(main.alternatives || []);
+      }
       sel = 0;
       ctx = { country: wps[0].country || null, alerts: null, limits: null, traffic: null, points: pts, opts };
       drawRoutes();
@@ -211,6 +227,25 @@
     return f.join(' ');
   }
 
+  /* Classement : 1 km de plus « coûte » 30 s (carburant, usure, risque). Le meilleur score passe en tête.
+   * On marque aussi le plus rapide et le plus court pour que le choix reste visible. */
+  const KM_SECONDS = 30;
+  function pickBest(list) {
+    const uniq = [];
+    list.forEach((r) => {
+      if (!uniq.some((u) => Math.abs(u.distance - r.distance) < Math.max(50, r.distance * 0.005) && Math.abs(u.duration - r.duration) < Math.max(20, r.duration * 0.005))) uniq.push(r);
+    });
+    const minT = Math.min.apply(null, uniq.map((r) => r.duration));
+    const minD = Math.min.apply(null, uniq.map((r) => r.distance));
+    uniq.forEach((r) => {
+      r.score = r.duration + r.distance / 1000 * KM_SECONDS;
+      r.tags = { fastest: r.duration === minT, shortest: r.distance === minD };
+    });
+    uniq.sort((a, b) => a.score - b.score);
+    uniq[0].tags.best = true;
+    return uniq.slice(0, 4);
+  }
+
   function renderRoutes() {
     const box = $('#route-results');
     if (!routes.length) { box.innerHTML = ''; return; }
@@ -220,8 +255,10 @@
       const tr = i === sel && ctx.traffic;
       return '<button class="rcard' + (i === sel ? ' is-sel' : '') + '" data-i="' + i + '" aria-pressed="' + (i === sel) + '">' +
         '<div class="rcard__time">' + U.fmtDur(r.duration) + (tr && tr.trafficDelay > 60 ? ' <span class="badge badge--danger">+' + U.fmtDur(tr.trafficDelay) + ' trafic</span>' : '') + '</div>' +
-        '<div class="rcard__sub">' + U.fmtDist(r.distance) + ' · arrivée ' + U.fmtClock(eta) + (i > 0 ? ' · ' + (r.duration > fastest ? '+' + U.fmtDur(r.duration - fastest) : 'aussi rapide') : '') + '</div>' +
-        '<div class="rcard__flags">' + (i === 0 ? '<span class="badge badge--ok">Recommandé</span> ' : '<span class="badge">Alternative ' + i + '</span> ') + routeFlags(r) + '</div>' +
+        '<div class="rcard__sub">' + U.fmtDist(r.distance) + ' · arrivée ' + U.fmtClock(eta) + (r.duration > fastest + 30 ? ' · +' + U.fmtDur(r.duration - fastest) : '') + '</div>' +
+        '<div class="rcard__flags">' + (r.tags
+          ? (r.tags.best ? '<span class="badge badge--ok">★ Meilleur choix</span> ' : '') + (r.tags.fastest ? '<span class="badge badge--info">⚡ Le plus rapide</span> ' : '') + (r.tags.shortest ? '<span class="badge badge--info">📏 Le plus court</span> ' : '') + (!r.tags.best && !r.tags.fastest && !r.tags.shortest ? '<span class="badge">Alternative</span> ' : '')
+          : (i === 0 ? '<span class="badge badge--ok">Recommandé</span> ' : '<span class="badge">Alternative ' + i + '</span> ')) + routeFlags(r) + '</div>' +
         '</button>';
     }).join('') + '</div>' +
       '<div class="rmeta">' +
@@ -426,6 +463,7 @@
       todo: L.polyline(r.coords, { color: '#2f7bff', weight: 11, opacity: 1, lineJoin: 'round', interactive: false }).addTo(group),
       arrowCase: L.polyline([], { color: '#082a63', weight: 15, lineJoin: 'round', lineCap: 'round', interactive: false }).addTo(group),
       arrow: L.polyline([], { color: '#ffffff', weight: 8, lineJoin: 'round', lineCap: 'round', interactive: false }).addTo(group),
+      chev: GPS.map.chevrons(r.coords, group, { spacing: 110 }),
       head: null, man: -1
     };
   }
@@ -709,7 +747,8 @@
         const from = parsePoint(q.get('from'));
         const to = parsePoint(q.get('to'));
         const via = q.getAll('via').map(parsePoint).filter(Boolean);
-        wps = [from || newWp({ me: true, label: 'Ma position' })].concat(via, [to || newWp()]);
+        // Départ à saisir : la position n'est jamais demandée pour calculer un itinéraire
+        wps = [from || newWp()].concat(via, [to || newWp()]);
       }
       history.replaceState(null, '', 'navigation.html');
       syncForm();

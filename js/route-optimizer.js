@@ -3,7 +3,7 @@
  * Entrée : matrice de durées/distances routières réelles (index 0 = départ, 1..n = destinations).
  * Méthodes :
  *   - EXACTE (Held-Karp, programmation dynamique) quand il n'y a ni créneau horaire ni priorité et
- *     au plus 12 destinations libres → optimum GARANTI pour la matrice fournie.
+ *     au plus 16 destinations libres → optimum GARANTI pour la matrice fournie.
  *   - HEURISTIQUE sinon : plus proche voisin + insertion la moins coûteuse, puis recherche locale
  *     2-opt + Or-opt + échanges, et recherche locale itérée (perturbation « double-bridge »).
  *     → « meilleure solution trouvée », l'optimum global n'est PAS garanti.
@@ -225,7 +225,7 @@
     const deadline = t0 + budget;
     const rnd = rng(input.seed || 12345);
     const simple = !P.hasWindows && !P.hasPriority;
-    const exactHK = !input.forceHeuristic && simple && F.free.length <= (input.exactLimit || 12);
+    const exactHK = !input.forceHeuristic && simple && F.free.length <= (input.exactLimit || 16);
     const exactEnum = !input.forceHeuristic && !simple && F.free.length <= 8;
 
     let order, method, iterations = 0;

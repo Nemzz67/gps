@@ -237,17 +237,35 @@ async function pickSuggestion(page, selector, text) {
     await p.close();
   });
 
-  await test('Géolocalisation : permission accordée + position du navigateur utilisée comme départ', async () => {
+  await test('Géolocalisation : jamais demandée pour un itinéraire ; bouton « me localiser » manuel fonctionnel', async () => {
+    // 1) Itinéraire et TRAJET : aucune demande de position
+    const pg = await newPage(browser, []);
+    await pg.evaluateOnNewDocument(() => {
+      window.__geoCalls = 0;
+      const g = navigator.geolocation;
+      g.getCurrentPosition = function () { window.__geoCalls++; };
+      g.watchPosition = function () { window.__geoCalls++; return 1; };
+    });
+    await pg.goto(FILE('navigation.html?to=50.88870,4.33899,Atomium'), { waitUntil: 'domcontentloaded' });
+    await new Promise((r) => setTimeout(r, 1500));
+    assert.strictEqual(await pg.$eval('.wp--start input', (e) => e.value), '', 'le départ doit être vide');
+    assert.strictEqual(await pg.$('.wp [data-act="me"]'), null, 'bouton « Ma position » encore présent');
+    await pg.goto(FILE('navigation.html?from=50.84671,4.35252,Grand-Place&to=50.88870,4.33899,Atomium'), { waitUntil: 'domcontentloaded' });
+    await pg.waitForSelector('#route-results .rcard', { timeout: 60000 });
+    await pg.goto(FILE('trajet.html'), { waitUntil: 'domcontentloaded' });
+    await new Promise((r) => setTimeout(r, 800));
+    assert.strictEqual(await pg.$('#start-me'), null);
+    assert.strictEqual(await pg.evaluate(() => window.__geoCalls + (document.querySelector('.modal') ? 100 : 0)), 0, 'position demandée');
+    await pg.close();
+    // 2) Bouton manuel de la carte avec permission accordée
     const ctx = await browser.createBrowserContext();
     await ctx.overridePermissions(HTTP, ['geolocation']);
     const p = await ctx.newPage();
     await p.setGeolocation({ latitude: 50.8503, longitude: 4.3517, accuracy: 10 });
-    await p.goto(HTTP + 'trajet.html', { waitUntil: 'domcontentloaded' });
+    await p.goto(HTTP + 'index.html', { waitUntil: 'domcontentloaded' });
     await p.evaluate(() => localStorage.setItem('gps.geoConsent', 'true'));
-    await p.click('#start-me');
-    await p.waitForFunction(() => GPS.page._state().tour.start && GPS.page._state().tour.start.source === 'gps', { timeout: 15000 });
-    const s = await p.evaluate(() => GPS.page._state().tour.start);
-    assert.ok(Math.abs(s.lat - 50.8503) < 1e-4 && /Ma position/.test(s.label));
+    await p.click('#btn-locate');
+    await p.waitForFunction(() => GPS.geo.last && Math.abs(GPS.geo.last.lat - 50.8503) < 1e-4, { timeout: 15000 });
     // Refus de permission → message d'erreur clair
     const ctx2 = await browser.createBrowserContext();
     const p2 = await ctx2.newPage();

@@ -13,18 +13,24 @@
 
         <div id="place-card"></div>
 
-        <section class="block">
-          <h2 class="block__title">À proximité</h2>
-          <div class="chips" id="nearby-chips" role="group" aria-label="Rechercher à proximité"></div>
-          <div id="nearby-results" class="list"></div>
+        <section class="block block--fold" data-fold="nearby">
+          <h2 class="block__title"><button type="button" class="fold__btn" aria-expanded="true" aria-controls="fold-nearby">À proximité<span class="fold__arrow" aria-hidden="true"></span></button></h2>
+          <div class="fold__body" id="fold-nearby">
+            <div class="chips" id="nearby-chips" role="group" aria-label="Rechercher à proximité"></div>
+            <div id="nearby-results" class="list"></div>
+          </div>
         </section>
 
-        <section class="block">
-          <h2 class="block__title">Afficher sur la carte</h2>
+        <section class="block block--fold" data-fold="layers">
+          <h2 class="block__title"><button type="button" class="fold__btn" aria-expanded="true" aria-controls="fold-layers">Afficher sur la carte<span class="fold__arrow" aria-hidden="true"></span></button></h2>
+          <div class="fold__body" id="fold-layers">
           <div class="chips" id="layer-chips" role="group" aria-label="Calques de la carte"></div>
+          <label class="switch"><input type="checkbox" id="show-cameras" checked><span>📷 Radars fixes (là où la loi l'autorise)</span></label>
+          <p class="note" id="cameras-status"></p>
           <label class="switch"><input type="checkbox" id="show-reports" checked><span>Signalements de la communauté</span></label>
           <label class="switch"><input type="checkbox" id="show-traffic"><span>Trafic temps réel</span></label>
           <p class="note" data-traffic-status>Trafic temps réel : vérification…</p>
+          </div>
         </section>
 
         <section class="block block--muted" id="wx-now" hidden></section>

@@ -100,6 +100,10 @@
       });
 
       // Signalements
+      const showCam = $('#show-cameras');
+      showCam.checked = GPS.radars.enabled();
+      showCam.addEventListener('change', () => GPS.radars.setEnabled(showCam.checked));
+      GPS.radars.onStatus((st) => { $('#cameras-status').textContent = st.text; });
       const showRep = $('#show-reports');
       showRep.checked = GPS.store.get('home.reports', true);
       const refreshReports = U.debounce(() => { if (showRep.checked) GPS.incidents.render(); }, 600);
@@ -124,7 +128,6 @@
 
       weatherHere();
       GPS.map.get().on('moveend', U.debounce(weatherHere, 4000));
-      if (GPS.store.get('geoConsent')) GPS.geo.locateOnce({ fly: !GPS.store.get('lastView') });
     }
   };
 })(window.GPS = window.GPS || {});

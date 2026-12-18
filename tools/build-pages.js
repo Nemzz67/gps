@@ -5,7 +5,7 @@
 const fs = require('fs');
 const path = require('path');
 const ROOT = path.join(__dirname, '..');
-const V = '1.2.0';
+const V = '1.3.0';
 
 const NAV = [
   { page: 'carte', href: 'index.html', label: 'Carte', icon: '<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/>' },
@@ -17,7 +17,7 @@ const NAV = [
 ];
 
 const COMMON_JS = ['vendor/leaflet.js', 'vendor/maplibre-gl.js', 'vendor/leaflet-maplibre-gl.js', 'config/config.js', 'js/utils.js', 'js/store.js', 'js/app.js', 'js/map.js', 'js/geolocation.js',
-  'js/search.js', 'js/voice.js', 'js/favorites.js', 'js/routing.js', 'js/poi.js', 'js/incidents.js', 'js/weather.js', 'js/traffic.js', 'js/alerts.js'];
+  'js/search.js', 'js/voice.js', 'js/favorites.js', 'js/routing.js', 'js/poi.js', 'data/borders.js', 'js/radars.js', 'js/incidents.js', 'js/weather.js', 'js/traffic.js', 'js/alerts.js'];
 
 function page(p) {
   const nav = NAV.map((n) => `<a href="${n.href}" data-page="${n.page}" class="nav__item${n.strong ? ' nav__item--strong' : ''}"><svg viewBox="0 0 24 24" aria-hidden="true">${n.icon}</svg><span>${n.label}</span></a>`).join('\n      ');
