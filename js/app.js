@@ -139,6 +139,33 @@
     if (!navigator.onLine) update();
   }
 
+  /* ---------- Bouton jour / nuit (carte + panneau) : un seul réglage pour toute l'application ---------- */
+  function themeText() {
+    const t = GPS.settings.get('theme'), night = GPS.settings.effectiveTheme() === 'dark';
+    return t === 'auto' ? 'Jour / nuit automatique (actuellement ' + (night ? 'nuit' : 'jour') + ')' : t === 'dark' ? 'Nuit' : t === 'light' ? 'Jour' : 'Thème du système';
+  }
+  ui.refreshThemeButtons = function () {
+    const t = GPS.settings.get('theme'), night = GPS.settings.effectiveTheme() === 'dark';
+    const ic = GPS.map && GPS.map.icon ? GPS.map.icon(night ? 'moon' : 'sun') : (night ? '🌙' : '☀');
+    U.$$('[data-theme-toggle]').forEach((b) => {
+      b.title = themeText() + ' — cliquer pour changer';
+      b.setAttribute('aria-label', 'Thème : ' + themeText());
+      b.innerHTML = ic + (t === 'auto' ? '<span class="fab__badge">A</span>' : '');
+    });
+  };
+  function initThemeButtons() {
+    document.addEventListener('click', (e) => {
+      const b = e.target.closest && e.target.closest('[data-theme-toggle]');
+      if (!b) return;
+      const t = GPS.settings.get('theme');
+      // Cycle : Auto → Jour → Nuit → Auto
+      GPS.settings.set('theme', t === 'auto' ? 'light' : t === 'light' ? 'dark' : 'auto');
+      ui.toast('Thème : ' + themeText(), 'info', { duration: 2200 });
+    });
+    GPS.settings.onChange((k) => { if (k === 'theme' || k === '*') ui.refreshThemeButtons(); });
+    ui.refreshThemeButtons();
+  }
+
   /* ---------- Sections repliables (petite flèche), état mémorisé ---------- */
   function initFolds() {
     U.$$('[data-fold]').forEach((sec) => {
@@ -211,6 +238,7 @@
     initOnline();
     initPWA();
     initFolds();
+    initThemeButtons();
     GPS.settings.onChange((k) => { if (k === 'theme' || k === '*') GPS.settings.applyTheme(); });
     ui.checkBackend();
     if (location.protocol === 'file:') document.documentElement.classList.add('is-file');

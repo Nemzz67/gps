@@ -107,6 +107,10 @@
   // Thème appliqué au plus tôt pour éviter un flash
   settings.applyTheme();
   if (window.matchMedia) matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => settings.applyTheme());
+  // Autre onglet ouvert : le thème changé ailleurs s'applique ici aussi
+  window.addEventListener('storage', (e) => {
+    if (e.key === 'gps.settings') { settings.applyTheme(); listeners.forEach((fn) => fn('theme', settings.get('theme'))); }
+  });
   // Bascule jour/nuit automatique : contrôle chaque minute, prévient la carte si le thème change
   let lastTheme = settings.effectiveTheme();
   setInterval(() => {

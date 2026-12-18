@@ -5,7 +5,7 @@
 const fs = require('fs');
 const path = require('path');
 const ROOT = path.join(__dirname, '..');
-const V = '1.4.0';
+const V = '1.5.0';
 
 const NAV = [
   { page: 'carte', href: 'index.html', label: 'Carte', icon: '<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/>' },
@@ -38,6 +38,7 @@ function page(p) {
   <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <script src="js/theme-boot.js?v=${V}"></script>
   ${css.map((c) => `<link rel="stylesheet" href="${c}?v=${V}">`).join('\n  ')}
 </head>
 <body data-page="${p.page}">
@@ -54,6 +55,7 @@ function page(p) {
 
     <section class="panel" id="panel" data-sheet="${p.sheet || 'half'}" aria-label="${p.title}">
       <button class="panel__handle" aria-label="Agrandir ou réduire le panneau"><span></span></button>
+      <button type="button" class="theme-btn" data-theme-toggle aria-label="Thème jour / nuit"></button>
       <div class="panel__scroll">
 ${p.panel}
       </div>

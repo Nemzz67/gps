@@ -313,3 +313,11 @@ input[type="range"] { width: 100%; accent-color: var(--accent); }
 .geo-state { margin: 10px 0 0; padding: 10px 12px; border-radius: 10px; font-size: 14px; }
 .geo-state.is-on { background: var(--ok-soft, rgba(16,160,90,.12)); }
 .geo-state.is-off { background: var(--surface-2, rgba(127,127,127,.12)); }
+
+/* Bouton jour / nuit dans le panneau (visible même quand la carte est cachée sur téléphone) */
+.panel { position: relative; }
+.theme-btn { position: absolute; top: 14px; right: 14px; z-index: 3; width: 40px; height: 40px; border-radius: 12px; border: 1px solid var(--line, rgba(127,127,127,.25)); background: var(--surface); color: var(--ink); display: grid; place-items: center; cursor: pointer; }
+.theme-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.theme-btn .fab__badge { right: -4px; bottom: -4px; }
+.panel__head { padding-right: 52px; }
+@media (min-width: 901px) { .theme-btn { display: none; } }

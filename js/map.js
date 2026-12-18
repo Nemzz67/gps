@@ -198,22 +198,7 @@
       });
       if (v) M.setStyle(v);
     });
-    const themeBtn = U.$('[data-theme-toggle]', box);
-    const themeLabel = () => {
-      const t = GPS.settings.get('theme'), night = GPS.settings.effectiveTheme() === 'dark';
-      const txt = t === 'auto' ? 'Jour / nuit automatique (actuellement ' + (night ? 'nuit' : 'jour') + ')' : t === 'dark' ? 'Nuit' : t === 'light' ? 'Jour' : 'Thème du système';
-      themeBtn.title = txt + ' — cliquer pour changer'; themeBtn.setAttribute('aria-label', 'Thème : ' + txt);
-      themeBtn.innerHTML = icon(night ? 'moon' : 'sun') + (t === 'auto' ? '<span class="fab__badge">A</span>' : '');
-      return txt;
-    };
-    themeLabel();
-    GPS.settings.onChange((k) => { if (k === 'theme' || k === '*') themeLabel(); });
-    // Cycle : Auto → Jour → Nuit → Auto
-    themeBtn.addEventListener('click', () => {
-      const t = GPS.settings.get('theme');
-      GPS.settings.set('theme', t === 'auto' ? 'light' : t === 'light' ? 'dark' : 'auto');
-      GPS.ui.toast('Thème : ' + themeLabel(), 'info', { duration: 2200 });
-    });
+    GPS.ui.refreshThemeButtons && GPS.ui.refreshThemeButtons();
   }
 
   /* ---------- Icônes ---------- */
